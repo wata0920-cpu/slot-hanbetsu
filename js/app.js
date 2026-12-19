@@ -295,21 +295,21 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
         </details>` : ''}
 
       ${warned.length || mc.notes?.length ? `
-        <section class="notes">
-          <h2>注意書き</h2>
+        <details class="notes fold">
+          <summary>注意書き</summary>
           <ul>
             ${(mc.notes ?? []).map(n => `<li>${esc(n)}</li>`).join('')}
             ${warned.map(i => `<li><b>${esc(isHint(i) ? i.group : i.label)}</b>：${esc(i.note ?? '数値の裏が取れていません。')}</li>`).join('')}
           </ul>
-        </section>` : ''}
+        </details>` : ''}
 
-      <section class="notes">
-        <h2>出典</h2>
+      <details class="notes fold">
+        <summary>出典</summary>
         ${mc.sources?.length
           ? `<ul>${mc.sources.map(s => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.name)}</a></li>`).join('')}</ul>`
           : '<p class="muted">出典なし（仮データ）</p>'}
         <p class="muted">データ更新日：${esc(mc.updated)}</p>
-      </section>
+      </details>
 
       <p class="saved muted" id="saved">${store.ok ? '入力は自動で端末に保存されます' : ''}</p>
       <button id="reset" class="reset">カウントをリセット</button>

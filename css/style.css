@@ -170,6 +170,12 @@ input[type=search] {
 .notes { font-size: 13px; }
 .notes ul { margin: 0; padding-left: 1.2em; }
 .notes p { margin: 6px 0 0; font-size: 12px; }
+/* 押すと開く（注意書き・出典） */
+.fold summary { display: flex; justify-content: space-between; cursor: pointer; list-style: none; font-size: 12px; color: var(--muted); font-weight: 600; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: "＋"; font-weight: 400; }
+.fold[open] summary::after { content: "－"; }
+.fold[open] summary { margin-bottom: 8px; }
 
 .spec { margin: 0 0 18px; font-size: 13px; }
 .spec summary { cursor: pointer; padding: 8px 4px; color: var(--muted); }
