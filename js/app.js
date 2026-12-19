@@ -269,7 +269,7 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
             ${mc.items.filter(isHardHint).map(it => `<tr><th>${esc(it.label)}<small>${esc(it.group)}・${esc(it.effect)}</small></th>${
               it.allow.map(a => `<td>${a ? '○' : '×'}</td>`).join('')}</tr>`).join('')}
             ${mc.items.filter(isSoftHint).map(it => `<tr><th>${esc(it.label)}<small>${esc(it.group)}・${esc(it.effect)}（係数・推定）</small></th>${
-              softWeights(it).map(w => `<td>×${w.toFixed(1)}</td>`).join('')}</tr>`).join('')}</tbody>
+              softWeights(it).map(w => `<td>×${w.toFixed(2).replace(/0$/, '')}</td>`).join('')}</tr>`).join('')}</tbody>
         </table></div>
         ${mc.items.some(isSoftHint) ? '<p class="muted small">「係数・推定」の行は、出現率が公開されていない示唆に独自に付けた控えめな重みです（1回出るごとにかけ合わせます）。</p>' : ''}
         ${mc.reference?.length ? `
