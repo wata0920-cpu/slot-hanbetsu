@@ -216,13 +216,6 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
             <button id="hadd" class="primary">履歴に追加</button>
           </div>
           <ol class="hlist" id="hlist"></ol>
-          ${mc.modes?.tips?.length ? `
-            <details class="hints tips">
-              <summary>モードの Tips（ゾーン・前兆の法則など）</summary>
-              ${[mc.modes.lagNote, mc.modes.kakenukeNote && `AT駆け抜け＝${mc.modes.kakenukeNote}`].filter(Boolean)
-                .map(t => `<p class="muted small">${esc(t)}</p>`).join('')}
-              ${mc.modes.tips.map(tp => `<h3>${esc(tp.title)}</h3><ul>${tp.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`).join('')}
-            </details>` : ''}
         </section>` : ''}
 
       ${countGroups.map(g => `
@@ -286,6 +279,20 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
             <tbody>${mc.reference.map(r => `<tr><th>${esc(r.label)}</th>${r.values.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
           </table></div>` : ''}
       </details>
+
+      ${mc.modes?.tips?.length ? `
+        <details class="spec tips">
+          <summary>モードの Tips（ゾーン表・終了画面・アイキャッチなど）</summary>
+          ${mc.modes.tips.map(tp => `
+            <h3>${esc(tp.title)}</h3>
+            ${tp.table ? `<div class="scroll"><table class="tiptable ${tp.table.head.length > 3 ? 'grid' : 'text'}">
+              <thead><tr>${tp.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+              <tbody>${tp.table.rows.map(r => `<tr><th>${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table></div>` : ''}
+            ${tp.lines?.length ? `<ul>${tp.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`).join('')}
+          ${[mc.modes.lagNote, mc.modes.kakenukeNote && `AT駆け抜け＝${mc.modes.kakenukeNote}`].filter(Boolean)
+            .map(t => `<p class="muted small">${esc(t)}</p>`).join('')}
+        </details>` : ''}
 
       ${warned.length || mc.notes?.length ? `
         <section class="notes">
