@@ -1,0 +1,105 @@
+{
+  "id": "l-jashin",
+  "name": "L邪神ちゃんドロップキック",
+  "maker": "サンスリー",
+  "updated": "2026-12-19",
+  "gamesLabel": "通常時ゲーム数",
+  "gamesNote": "判別は通常時ゲーム数で計算（CZ・ボーナス・AT中を除く）",
+  "notes": [
+    "通常時のゲーム数（CZ・ボーナス・AT中を除く）を入力してください。",
+    "計算に入れているのは「ボーナス初当たり（3種合算）」と示唆です。ATはボーナスから入るので「参考」に載せています。小役確率は全設定共通です。",
+    "AT終了画面（1回に1度）は 奇数・偶数の弱 ×1.05／強 ×1.2、高設定の弱 最大×1.2／強 最大×2.0。小悪魔ボーナスのキャラ紹介と設定示唆シールは何度も出るので小さめ（推定）です。",
+    "小悪魔ボーナス1回の中で高設定示唆キャラが2回出たら設定2以上、3回で3以上、4回で4以上濃厚（パチセブン）。その場合は該当の「回数」ボタンも押してください。",
+    "メーカーはなな徹がサンスリー、パチセブン・DMMぱちタウンが三洋（三洋物産）と表記しています。",
+    "照合: ボーナス・AT・機械割はなな徹とパチセブンで一致。示唆はなな徹・DMMぱちタウン・パチセブンで一致。"
+  ],
+  "history": {
+    "fields": [
+      { "id": "real", "label": "実ゲーム数", "unit": "G" }
+    ],
+    "types": [
+      { "id": "bonus", "label": "ボーナス", "short": "ボーナス", "count": "bonus" },
+      { "id": "at", "label": "人生シアター（AT）", "short": "AT" },
+      { "id": "cz", "label": "CZ", "short": "CZ", "results": ["成功", "失敗"] },
+      { "id": "tenjo", "label": "天井", "short": "天井", "count": "bonus" }
+    ]
+  },
+  "tipsTitle": "Tips（天井・示唆一覧）",
+  "tips": [
+    { "title": "天井",
+      "lines": [
+        "ボーナス天井: 最大799G（設定変更後599G）",
+        "ラインポイント50ptで1周期、5周期でCZ（設定変更時は1周期短縮）"
+      ] },
+    { "title": "AT終了画面",
+      "table": { "head": ["画面", "示唆"], "rows": [
+        ["邪神ちゃん", "デフォルト"], ["ミノス／メデューサ", "奇数示唆（弱／強）"], ["ぺこら／ぽぽろん", "偶数示唆（弱／強）"],
+        ["ゆりねA／ゆりねB", "高設定示唆（弱／強）"], ["悪だくみ", "設定2以上"], ["水着", "設定4以上"], ["パジャマ", "設定5以上"], ["全員集合", "設定6"]
+      ] } },
+    { "title": "小悪魔ボーナスのキャラ紹介",
+      "table": { "head": ["キャラ", "示唆"], "rows": [
+        ["ミノス・ぺこら・キョンキョン・ランラン", "奇数示唆"],
+        ["メデューサ・ペルセポネ2世・ぴの・ぽぽろん", "偶数示唆"],
+        ["芽依・リエール・ペルセポネ1世", "高設定示唆（弱）"],
+        ["エキュート・アトレ", "高設定示唆（強）（同じボーナスで両方なら設定2以上）"],
+        ["ジャスティス／ファイター／コマンダー", "設定1／2／3否定"],
+        ["エスプ／ジーニアス", "設定1・2否定／設定1・3否定"],
+        ["パーフェクト邪神ちゃん／悪魔コスゆりね", "設定4以上／設定6"]
+      ] } }
+  ],
+  "sources": [
+    { "name": "なな徹（解析まとめ）2026/11/24更新", "url": "https://nana-press.com/kaiseki/machine/1181/" },
+    { "name": "なな徹（スペック）2026/11/23更新", "url": "https://nana-press.com/kaiseki/machine/1181/37123/" },
+    { "name": "なな徹（設定判別）2026/12/15更新", "url": "https://nana-press.com/kaiseki/machine/1181/38507/" },
+    { "name": "パチセブン（機種ページ）", "url": "https://pachiseven.jp/machines/7418" },
+    { "name": "DMMぱちタウン（機種ページ）2026/12/18更新", "url": "https://p-town.dmm.com/machines/5020" }
+  ],
+  "items": [
+    { "id": "bonus", "group": "初当たり", "label": "ボーナス初当たり（3種合算）", "denoms": [253.1, 248.1, 241.6, 222.5, 211.8, 210.0] },
+
+    { "id": "atOdd", "group": "AT終了画面", "type": "hint", "label": "ミノス", "effect": "奇数示唆（弱）×1.05", "soft": "odd-small" },
+    { "id": "atOddS", "group": "AT終了画面", "type": "hint", "label": "メデューサ", "effect": "奇数示唆（強）×1.2", "weights": [1.2, 1, 1.2, 1, 1.2, 1] },
+    { "id": "atEven", "group": "AT終了画面", "type": "hint", "label": "ぺこら", "effect": "偶数示唆（弱）×1.05", "soft": "even-small" },
+    { "id": "atEvenS", "group": "AT終了画面", "type": "hint", "label": "ぽぽろん", "effect": "偶数示唆（強）×1.2", "weights": [1, 1.2, 1, 1.2, 1, 1.2] },
+    { "id": "atWeak", "group": "AT終了画面", "type": "hint", "label": "ゆりねA", "effect": "高設定示唆（弱）最大×1.2", "weights": [1, 1.04, 1.08, 1.12, 1.16, 1.2] },
+    { "id": "atStrong", "group": "AT終了画面", "type": "hint", "label": "ゆりねB", "effect": "高設定示唆（強）最大×2.0", "soft": "high-mid" },
+    { "id": "at2", "group": "AT終了画面", "type": "hint", "label": "悪だくみ", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "at4", "group": "AT終了画面", "type": "hint", "label": "水着", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "at5", "group": "AT終了画面", "type": "hint", "label": "パジャマ", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "at6", "group": "AT終了画面", "type": "hint", "label": "全員集合", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "cOdd", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "奇数キャラ", "effect": "奇数示唆 ×1.03", "soft": "odd-tiny" },
+    { "id": "cEven", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "偶数キャラ", "effect": "偶数示唆 ×1.03", "soft": "even-tiny" },
+    { "id": "cWeak", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "高設定（弱）", "effect": "芽依・リエール・ペルセポネ1世 最大×1.10", "soft": "high-tiny" },
+    { "id": "cStrong", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "高設定（強）", "effect": "エキュート・アトレ 最大×1.15", "soft": "high-small" },
+    { "id": "cNot1", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "ジャスティス", "effect": "設定1否定", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "cNot2", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "ファイター", "effect": "設定2否定", "allow": [1, 0, 1, 1, 1, 1] },
+    { "id": "cNot3", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "コマンダー", "effect": "設定3否定", "allow": [1, 1, 0, 1, 1, 1] },
+    { "id": "cNot12", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "エスプ", "effect": "設定1・2否定", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "cNot13", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "ジーニアス", "effect": "設定1・3否定", "allow": [0, 1, 0, 1, 1, 1] },
+    { "id": "cHigh2", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "高設定キャラ2回", "effect": "設定2以上濃厚（エキュート＋アトレも）", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "cHigh3", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "高設定キャラ3回", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "cHigh4", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "高設定キャラ4回", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "cPerfect", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "パーフェクト邪神ちゃん", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "cYurine", "group": "小悪魔ボーナスのキャラ紹介", "type": "hint", "label": "悪魔コスゆりね", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "sOdd", "group": "設定示唆シール（TUC・エンディング）", "type": "hint", "label": "芽依", "effect": "奇数示唆 ×1.03", "soft": "odd-tiny" },
+    { "id": "sEven", "group": "設定示唆シール（TUC・エンディング）", "type": "hint", "label": "遊佐＆氷ちゃん", "effect": "偶数示唆 ×1.03", "soft": "even-tiny" },
+    { "id": "sOddS", "group": "設定示唆シール（TUC・エンディング）", "type": "hint", "label": "キョンキョン＆ランラン", "effect": "奇数示唆（強）×1.05", "soft": "odd-small" },
+    { "id": "sEvenS", "group": "設定示唆シール（TUC・エンディング）", "type": "hint", "label": "ぴの＆ぽぽろん", "effect": "偶数示唆（強）×1.05", "soft": "even-small" },
+    { "id": "sHigh", "group": "設定示唆シール（TUC・エンディング）", "type": "hint", "label": "ペルセポネ2世", "effect": "高設定示唆 最大×1.10", "soft": "high-tiny" },
+    { "id": "s4", "group": "設定示唆シール（TUC・エンディング）", "type": "hint", "label": "リエール＆ペルセポネ1世", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "s6", "group": "設定示唆シール（TUC・エンディング）", "type": "hint", "label": "エキュート＆アトレ", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "czItem", "group": "トロフィー・CZ", "type": "hint", "label": "CZのタワシ・タライ・落雷HIT", "effect": "設定1否定（DMMぱちタウン）", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "tBronze", "group": "トロフィー・CZ", "type": "hint", "label": "トロフィー銅", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "tSilver", "group": "トロフィー・CZ", "type": "hint", "label": "トロフィー銀", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "tGold", "group": "トロフィー・CZ", "type": "hint", "label": "トロフィー金", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "tFish", "group": "トロフィー・CZ", "type": "hint", "label": "トロフィークマノミ柄", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "tRainbow", "group": "トロフィー・CZ", "type": "hint", "label": "トロフィー虹", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] }
+  ],
+  "reference": [
+    { "label": "AT初当たり", "values": ["1/758.2", "1/746.3", "1/722.8", "1/655.9", "1/615.9", "1/606.2"] },
+    { "label": "機械割", "values": ["97.8%", "98.6%", "100.4%", "106.1%", "110.4%", "114.1%"] }
+  ]
+}

@@ -1,5 +1,10 @@
 {
   "machines": [
+    { "id": "l-biohazard-re3", "name": "スマスロ バイオハザードRE:3", "maker": "エンターライズ", "updated": "2026-12-19" },
+    { "id": "l-super-rio-ace2", "name": "スマスロ スーパーリオエース2", "maker": "山佐ネクスト", "updated": "2026-12-19" },
+    { "id": "l-jashin", "name": "L邪神ちゃんドロップキック", "maker": "サンスリー", "updated": "2026-12-19" },
+    { "id": "l-tonsuki", "name": "スマスロ とんでもスキルで異世界放浪メシ", "maker": "コナミアミューズメント", "updated": "2026-12-19" },
+    { "id": "l-tensei-oujo", "name": "L転生王女と天才令嬢の魔法革命", "maker": "オリンピアエステート", "updated": "2026-12-19" },
     { "id": "l-konosuba", "name": "A-SLOT+ この素晴らしい世界に祝福を！", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "happy-juggler-v3", "name": "ハッピージャグラーVⅢ", "maker": "北電子", "updated": "2026-12-19" },
     { "id": "l-godeater-r", "name": "スマスロ ゴッドイーター リザレクション", "maker": "山佐", "updated": "2026-12-19" },
