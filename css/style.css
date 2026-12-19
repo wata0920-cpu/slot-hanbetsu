@@ -18,7 +18,12 @@ body {
   font: 15px/1.5 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
   -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
-main { max-width: 560px; margin: 0 auto; padding: 12px 16px 96px; }
+/* env(safe-area-inset-*) = iPhone の角の丸み・上の時計・下のホームバーを避けるための余白 */
+main {
+  max-width: 560px; margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+           calc(110px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+}
 h1 { font-size: 22px; line-height: 1.2; margin: 4px 0 12px; letter-spacing: .01em; }
 h2 { font-size: 12px; color: var(--muted); margin: 0 0 6px 4px; font-weight: 600; }
 a { color: var(--accent); }
@@ -124,11 +129,16 @@ th small { display: block; font-weight: 400; color: var(--muted); }
 .reset { width: 100%; padding: 10px; background: none; color: var(--muted); border: 0; font-size: 13px; cursor: pointer; }
 .reset.armed { color: var(--accent); font-weight: 600; }
 
-/* 画面下に常に出る％の要約 */
+/* 画面下に常に出る％の要約
+   iPhone の角の丸みやホームバーで端が切れないよう、端から離して浮かせた角丸の帯にする */
 .dock {
-  position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-  background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--line); padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+  position: fixed; z-index: 5; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: 536px; margin: 0 auto;
+  background: color-mix(in srgb, var(--card) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 16px; padding: 7px 6px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .18);
 }
 .dock div { text-align: center; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .dock span { display: block; font-size: 10px; color: var(--muted); }
