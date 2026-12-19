@@ -148,9 +148,9 @@ const sim = s => {
   const at = obs.totalGames - obs.games;
   for (const it of items.filter(it => !it.base)) {
     const n = it.per === 'total' ? obs.totalGames : it.per === 'at' ? at : G;
-    obs.counts[it.id] = Math.round(n * itemProbs(it)[s]);
+    obs.counts[it.id] = n * itemProbs(it)[s]; // 丸めない（まれな項目で0.5回→1回になり向きが狂うため）
   }
-  for (const it of items.filter(it => it.base)) obs.counts[it.id] = Math.round((obs.counts[it.base] || 0) * itemProbs(it)[s]);
+  for (const it of items.filter(it => it.base)) obs.counts[it.id] = (obs.counts[it.base] || 0) * itemProbs(it)[s];
   return estimate(items, obs, { exists: mc.settings }).pct;
 };
 const fmt = a => a.map(p => p.toFixed(1)).join(' / ');

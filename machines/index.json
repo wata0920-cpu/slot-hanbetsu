@@ -1,5 +1,9 @@
 {
   "machines": [
+    { "id": "funky-juggler-2", "name": "ファンキージャグラー2", "maker": "北電子", "updated": "2026-12-19" },
+    { "id": "l-sao2", "name": "スロット ソードアート・オンラインⅡ", "maker": "大都技研", "updated": "2026-12-19" },
+    { "id": "l-hokuto", "name": "スマスロ北斗の拳", "maker": "サミー", "updated": "2026-12-19" },
+    { "id": "l-index2", "name": "スマスロ とある魔術の禁書目録2", "maker": "藤商事", "updated": "2026-12-19" },
     { "id": "l-juoh", "name": "スマスロ 獣王", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "l-mhr-sunbreak", "name": "スマスロ モンスターハンターライズ：サンブレイク", "maker": "アデリオン", "updated": "2026-12-19" },
     { "id": "gogo-juggler-3", "name": "ゴーゴージャグラー3", "maker": "北電子", "updated": "2026-12-19" },
