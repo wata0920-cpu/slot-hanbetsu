@@ -1,5 +1,10 @@
 {
   "machines": [
+    { "id": "l-konosuba", "name": "A-SLOT+ この素晴らしい世界に祝福を！", "maker": "サミー", "updated": "2026-12-19" },
+    { "id": "happy-juggler-v3", "name": "ハッピージャグラーVⅢ", "maker": "北電子", "updated": "2026-12-19" },
+    { "id": "l-godeater-r", "name": "スマスロ ゴッドイーター リザレクション", "maker": "山佐", "updated": "2026-12-19" },
+    { "id": "l-enen2", "name": "Lパチスロ 炎炎ノ消防隊2", "maker": "SANKYO", "updated": "2026-12-19" },
+    { "id": "l-hanabi", "name": "スマスロ ハナビ", "maker": "アクロス", "updated": "2026-12-19" },
     { "id": "l-koukaku", "name": "スマスロ 攻殻機動隊", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "l-sengoku-collection6", "name": "スマスロ 戦国コレクション6", "maker": "コナミアミューズメント", "updated": "2026-12-19" },
     { "id": "l-world-dai-star", "name": "スロット ワールドダイスター", "maker": "パオン・ディーピー", "updated": "2026-12-19" },
