@@ -152,8 +152,11 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
     const counted = it => isHint(it) || obs.tracked[it.id] || (obs.counts[it.id] || 0) > 0;
     // 弱い示唆（係数付き）を計算に入れるか。全機種共通の設定として端末に覚えておく
     let useSoft = store.get('hanbetsu:soft') ?? true;
-    const calc = () => estimate(mc.items.filter(counted), obs, { soft: useSoft });
+    const calc = () => estimate(mc.items.filter(counted), obs, { soft: useSoft, exists: mc.settings });
     const byId = Object.fromEntries(mc.items.map(i => [i.id, i]));
+    // 設定5がない台など: その設定の列は「－」
+    const noSet = s => !!mc.settings && !mc.settings[s];
+    const cell = (s, v) => noSet(s) ? '－' : v;
     const groups = [...new Set(mc.items.map(i => i.group))];
     const inGroup = g => mc.items.filter(i => i.group === g);
     // 数える項目のグループと、示唆（出たら押す）のグループに分ける
@@ -267,18 +270,18 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
         <div class="scroll"><table>
           <thead><tr><th>項目</th>${[1, 2, 3, 4, 5, 6].map(s => `<th>設定${s}</th>`).join('')}</tr></thead>
           <tbody>${mc.items.filter(it => !isHint(it)).map(it => `<tr><th>${esc(it.label)}${it.base ? `<small>（${esc(unit(it))}）</small>` : ''}</th>${
-            itemProbs(it).map(p => `<td>${fmt(it, p)}</td>`).join('')}</tr>`).join('')}
+            itemProbs(it).map((p, s) => `<td>${cell(s, fmt(it, p))}</td>`).join('')}</tr>`).join('')}
             ${mc.items.filter(isHardHint).map(it => `<tr><th>${esc(it.label)}<small>${esc(it.group)}・${esc(it.effect)}</small></th>${
-              it.allow.map(a => `<td>${a ? '○' : '×'}</td>`).join('')}</tr>`).join('')}
+              it.allow.map((a, s) => `<td>${cell(s, a ? '○' : '×')}</td>`).join('')}</tr>`).join('')}
             ${mc.items.filter(isSoftHint).map(it => `<tr><th>${esc(it.label)}<small>${esc(it.group)}・${esc(it.effect)}（係数・推定）</small></th>${
-              softWeights(it).map(w => `<td>×${w.toFixed(2).replace(/0$/, '')}</td>`).join('')}</tr>`).join('')}</tbody>
+              softWeights(it).map((w, s) => `<td>${cell(s, '×' + w.toFixed(2).replace(/0$/, ''))}</td>`).join('')}</tr>`).join('')}</tbody>
         </table></div>
         ${mc.items.some(isSoftHint) ? '<p class="muted small">「係数・推定」の行は、出現率が公開されていない示唆に独自に付けた控えめな重みです（1回出るごとにかけ合わせます）。</p>' : ''}
         ${mc.reference?.length ? `
           <p class="muted small">参考（計算には使っていない設定差）</p>
           <div class="scroll"><table>
             <thead><tr><th>項目</th>${[1, 2, 3, 4, 5, 6].map(s => `<th>設定${s}</th>`).join('')}</tr></thead>
-            <tbody>${mc.reference.map(r => `<tr><th>${esc(r.label)}</th>${r.values.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+            <tbody>${mc.reference.map(r => `<tr><th>${esc(r.label)}</th>${r.values.map((v, s) => `<td>${cell(s, esc(v))}</td>`).join('')}</tr>`).join('')}</tbody>
           </table></div>` : ''}
       </details>
 
@@ -491,10 +494,10 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
         <div class="row${p === top && r.used.length ? ' top' : ''}">
           <span>設定${s + 1}</span>
           <i style="--w:${p.toFixed(2)}%"></i>
-          <b>${p.toFixed(1)}%</b>
+          <b>${noSet(s) ? '－' : p.toFixed(1) + '%'}</b>
         </div>`).join('');
       $('#dock').innerHTML = r.pct.map((p, s) => `
-        <div class="${p === top && r.used.length ? 'top' : ''}"><span>${s + 1}</span><b>${p.toFixed(1)}</b></div>`).join('');
+        <div class="${p === top && r.used.length ? 'top' : ''}"><span>${s + 1}</span><b>${noSet(s) ? '－' : p.toFixed(1)}</b></div>`).join('');
       $('#rmsg').textContent = r.conflict
         ? '示唆どうしが矛盾しています（どの設定もありえない状態です）。押し間違いがないか確認してください。'
         : needNormal()

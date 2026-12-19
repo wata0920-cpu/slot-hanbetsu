@@ -61,8 +61,10 @@ export function trials(item, obs) {
 // items: 機種データの判別項目、obs: { games: 総ゲーム数, counts: { 項目id: 回数 } }
 // options.soft: 弱い示唆を計算に入れるか（初期値: 入れる）
 // 戻り値の conflict が true のときは、示唆どうしが矛盾している（押し間違いの可能性）
-export function estimate(items, obs, { soft = true } = {}) {
-  const logL = [0, 0, 0, 0, 0, 0]; // 設定ごとの「確からしさ」（桁あふれを防ぐため対数で持つ）
+// options.exists: その機種にある設定（例: 設定5がない台は [1,1,1,1,0,1]）。ない設定は最初から0%
+export function estimate(items, obs, { soft = true, exists = null } = {}) {
+  // 設定ごとの「確からしさ」（桁あふれを防ぐため対数で持つ）
+  const logL = exists ? exists.map(e => (e ? 0 : -Infinity)) : [0, 0, 0, 0, 0, 0];
   const used = [], skipped = [];
   for (const it of items) {
     const k = obs.counts[it.id] || 0;

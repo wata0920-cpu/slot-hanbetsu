@@ -78,6 +78,9 @@ for (const it of mc.items ?? []) {
     if (Math.max(...p) / Math.min(...p) < 1.02) warn(`${name}: 設定差がほぼありません（判別に効きません）`);
   }
 }
+// settings: その機種にある設定（設定5がない台など）。書くなら6個の0/1
+if (mc.settings !== undefined && (!Array.isArray(mc.settings) || mc.settings.length !== 6 || mc.settings.some(v => v !== 0 && v !== 1) || !mc.settings[0] || !mc.settings[5]))
+  err('settings は [1,1,1,1,0,1] のような6個の0/1（設定1と設定6は1）にしてください');
 for (const r of mc.reference ?? []) if (!r.label || !Array.isArray(r.values) || r.values.length !== 6) err(`reference "${r.label}": values は6個必要です`);
 
 // 当たり履歴
@@ -148,7 +151,7 @@ const sim = s => {
     obs.counts[it.id] = Math.round(n * itemProbs(it)[s]);
   }
   for (const it of items.filter(it => it.base)) obs.counts[it.id] = Math.round((obs.counts[it.base] || 0) * itemProbs(it)[s]);
-  return estimate(items, obs).pct;
+  return estimate(items, obs, { exists: mc.settings }).pct;
 };
 const fmt = a => a.map(p => p.toFixed(1)).join(' / ');
 const lines = [];
