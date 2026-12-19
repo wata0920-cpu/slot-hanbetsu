@@ -79,8 +79,8 @@ for (const it of mc.items ?? []) {
   }
 }
 // settings: その機種にある設定（設定5がない台など）。書くなら6個の0/1
-if (mc.settings !== undefined && (!Array.isArray(mc.settings) || mc.settings.length !== 6 || mc.settings.some(v => v !== 0 && v !== 1) || !mc.settings[0] || !mc.settings[5]))
-  err('settings は [1,1,1,1,0,1] のような6個の0/1（設定1と設定6は1）にしてください');
+if (mc.settings !== undefined && (!Array.isArray(mc.settings) || mc.settings.length !== 6 || mc.settings.some(v => v !== 0 && v !== 1) || !mc.settings[5] || mc.settings.filter(Boolean).length < 2))
+  err('settings は [1,1,1,1,0,1] のような6個の0/1（設定6は1、ある設定が2つ以上）にしてください');
 for (const r of mc.reference ?? []) if (!r.label || !Array.isArray(r.values) || r.values.length !== 6) err(`reference "${r.label}": values は6個必要です`);
 
 // 当たり履歴
@@ -156,11 +156,12 @@ const sim = s => {
 const fmt = a => a.map(p => p.toFixed(1)).join(' / ');
 const lines = [];
 if (!errors.length && (mc.items ?? []).some(it => !isHint(it))) {
-  for (const s of [0, 5]) {
+  const low = mc.settings ? mc.settings.indexOf(1) : 0; // いちばん低い設定（設定1がない台もある）
+  for (const s of [low, 5]) {
     const pct = sim(s);
     const best = pct.indexOf(Math.max(...pct));
     lines.push(`  設定${s + 1}の理想値（通常時${G}G）→ ${fmt(pct)}  最有力: 設定${best + 1}`);
-    if (s === 0 && best > 2) err(`理想値テスト: 設定1の台なのに設定${best + 1}が最有力です（数値の向きを確認）`);
+    if (s === low && best > low + 2) err(`理想値テスト: 設定${low + 1}の台なのに設定${best + 1}が最有力です（数値の向きを確認）`);
     if (s === 5 && best < 3) err(`理想値テスト: 設定6の台なのに設定${best + 1}が最有力です（数値の向きを確認）`);
   }
 }

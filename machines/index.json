@@ -1,5 +1,11 @@
 {
   "machines": [
+    { "id": "l-animal-dotch", "name": "アニマルスロット ドッチ", "maker": "北電子", "updated": "2026-12-19" },
+    { "id": "versus-revise", "name": "バーサスリヴァイズ", "maker": "エレコ", "updated": "2026-12-19" },
+    { "id": "shin-hanabi", "name": "新ハナビ", "maker": "エレコ", "updated": "2026-12-19" },
+    { "id": "disc-up2", "name": "パチスロ ディスクアップ2", "maker": "サミー", "updated": "2026-12-19" },
+    { "id": "l-sengoku-otome4", "name": "L戦国乙女4 戦乱に閃く炯眼の軍師", "maker": "オリンピアエステート", "updated": "2026-12-19" },
+    { "id": "eureka-hievo-zero-art", "name": "パチスロ交響詩篇エウレカセブン HI-EVOLUTION ZERO TYPE-ART", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "l-kaguya", "name": "Lパチスロ かぐや様は告らせたい", "maker": "SANKYO", "updated": "2026-12-19" },
     { "id": "crea-hihouden-bt", "name": "クレアの秘宝伝 〜はじまりの扉と太陽の石〜 ボーナストリガーver.", "maker": "大都技研", "updated": "2026-12-19" },
     { "id": "shake-bonus-trigger", "name": "SHAKE BONUS TRIGGER", "maker": "大都技研", "updated": "2026-12-19" },
