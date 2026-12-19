@@ -1,7 +1,7 @@
 // 画面の表示と操作をまとめたファイル
 // URL の「#」以降で画面を切り替える
 //   # なし = トップ、#m-機種id = その台の判別画面、#records = 記録一覧
-import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeights } from './bayes.js';
+import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, softWeights } from './bayes.js';
 
 {
   const view = document.getElementById('view');
@@ -153,7 +153,11 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
     const countGroups = groups.filter(g => !inGroup(g).every(isHint));
     const hintGroups = groups.filter(g => inGroup(g).every(isHint));
     const fmt = (it, p) => it.probs ? `${(p * 100).toFixed(1)}%` : `1/${(1 / p).toFixed(1)}`;
-    const unit = it => it.base ? `${byId[it.base]?.label ?? it.base} 1回あたり` : '';
+    // 何あたりの確率か（通常時ゲーム数あたりのときは書かない）
+    const unit = it => it.base ? `${byId[it.base]?.label ?? it.base} 1回あたり`
+      : it.per === 'total' ? '総ゲーム数あたり'
+      : it.per === 'at' ? 'AT中ゲーム数あたり'
+      : '';
     // 注意書きは、同じグループに同じ注記が何度も出ないよう、注記のある項目だけ載せる
     const warned = mc.items.filter(i => i.unverified && i.note);
 
@@ -177,9 +181,15 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
       ${mc.isSample ? '<p class="note">動作確認用の仮データです。実在の機種の数値ではありません。</p>' : ''}
       ${store.ok ? '' : '<p class="err small">この端末ではデータを保存できません。開き直すとカウントが消えます。Safari のプライベートブラウズ中なら、通常のタブで開いてください。</p>'}
 
-      <label class="games" for="games"><span>${esc(mc.gamesLabel ?? '総ゲーム数')}</span>
-        <input id="games" type="number" inputmode="numeric" min="0" placeholder="0" value="${obs.games || ''}">
-      </label>
+      <div class="games">
+        <label for="total"><span>総ゲーム数<small>AT・CZ中も含む</small></span>
+          <input id="total" type="number" inputmode="numeric" min="0" placeholder="0" value="${obs.totalGames || ''}">
+        </label>
+        <label for="games"><span>${esc(mc.gamesLabel ?? '通常時ゲーム数')}<small>AT・CZ中を除く</small></span>
+          <input id="games" type="number" inputmode="numeric" min="0" placeholder="0" value="${obs.games || ''}">
+        </label>
+        <div class="atg"><span>AT中ゲーム数<small>自動計算（総 − 通常時）</small></span><b id="atg">—</b></div>
+      </div>
       <div class="gnotes muted">
         ${mc.gamesNote ? `<p>${esc(mc.gamesNote)}</p>` : ''}
         <p>＋か−を押した項目だけ計算に使います。0回だったときは、0のまま−を1回押してください。</p>
@@ -270,6 +280,11 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
     // 数字や％を表示し直して保存する（入力のたびに呼ぶ）
     // msg を渡したとき（＝自分で数値を変えたとき）だけ、画面上部に一瞬お知らせを出す
     function update(msg) {
+      // AT中ゲーム数（総 − 通常時）を表示。通常時のほうが多いときは入力ミスとして知らせる
+      const at = atGames(obs), atg = $('#atg');
+      const bad = obs.totalGames > 0 && obs.games > obs.totalGames;
+      atg.textContent = bad ? '通常時が総ゲーム数より多くなっています' : at === null ? '—' : `${at.toLocaleString()} G`;
+      atg.classList.toggle('err', bad);
       for (const it of mc.items) {
         const k = obs.counts[it.id] || 0;
         view.querySelector(`[data-count="${it.id}"]`).textContent = k;
@@ -299,7 +314,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
       $('#rmsg').textContent = r.conflict
         ? '示唆どうしが矛盾しています（どの設定もありえない状態です）。押し間違いがないか確認してください。'
         : !r.used.length
-        ? `${mc.gamesLabel ?? '総ゲーム数'}を入力すると計算が始まります。`
+        ? 'ゲーム数を入力すると計算が始まります。'
         : r.skipped.length
           ? `回数が分母を超えている項目は計算から外しています：${r.skipped.map(i => i.label).join('、')}`
           : `${r.used.length} 項目から計算しています。ゲーム数が少ないうちは結果がぶれやすいです。`;
@@ -323,6 +338,10 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
       obs.games = Math.max(0, Math.floor(Number(e.target.value) || 0));
       update('保存しました');
     });
+    $('#total').addEventListener('input', e => {
+      obs.totalGames = Math.max(0, Math.floor(Number(e.target.value) || 0));
+      update('保存しました');
+    });
 
     // 弱い示唆を計算に入れるかの切り替え
     $('#soft')?.addEventListener('change', e => {
@@ -342,8 +361,8 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
         return;
       }
       clearTimeout(armed); armed = null;
-      obs.games = 0; obs.counts = {}; obs.tracked = {};
-      $('#games').value = '';
+      obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {};
+      $('#games').value = ''; $('#total').value = '';
       reset.textContent = 'カウントをリセット'; reset.classList.remove('armed');
       update('リセットしました');
     });
@@ -366,7 +385,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
         cloud.login().catch(err => toast(`ログインできませんでした（${err.code ?? err.message}）`, true, 3000));
         return;
       }
-      const hasData = obs.games > 0 || Object.values(obs.counts).some(v => v > 0);
+      const hasData = obs.games > 0 || obs.totalGames > 0 || Object.values(obs.counts).some(v => v > 0);
       if (!hasData) return toast('まだ何も入力されていません', true);
       if (!saveArmed) {
         save.textContent = 'もう一度押すと保存してリセット';
@@ -387,7 +406,9 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
           hall,
           unit: $('#unit').value.trim(),
           date: $('#date').value || today(),
-          games: obs.games || 0,
+          games: obs.games || 0,            // 通常時ゲーム数
+          totalGames: obs.totalGames || 0,  // 総ゲーム数（AT込み）
+          atGames: atGames(obs),            // AT中ゲーム数（計算できないときは null）
           counts: { ...obs.counts },
           tracked: mc.items.filter(i => !isHint(i) && counted(i)).map(i => i.id), // 計算に使った項目
           softHints: useSoft,               // 弱い示唆を計算に入れたか
@@ -402,9 +423,9 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
 
       // 保存が確定したので、この台のカウントをリセット（ホール名は次回のために覚えておく）
       store.set('hanbetsu:hall', hall);
-      obs.games = 0; obs.counts = {}; obs.tracked = {};
+      obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {};
       delete obs.unit; delete obs.date; delete obs.hall;
-      $('#games').value = ''; $('#unit').value = ''; $('#date').value = today();
+      $('#games').value = ''; $('#total').value = ''; $('#unit').value = ''; $('#date').value = today();
       update();
       toast(navigator.onLine ? '記録を保存しました' : '端末に保存しました（電波が戻ると自動で送信します）', false, 2500);
     });
@@ -437,7 +458,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeight
     box.innerHTML = recs.length ? `<ul class="records">${recs.map(r => `
       <li>
         <div class="rtop"><b>${esc(r.machineName)}</b><span>${esc(r.date)}</span></div>
-        <div class="rsub">${esc(r.hall || 'ホール未入力')}${r.unit ? `・${esc(r.unit)}番台` : ''}・${esc(r.games)}G${
+        <div class="rsub">${esc(r.hall || 'ホール未入力')}${r.unit ? `・${esc(r.unit)}番台` : ''}・通常${esc(r.games)}G${r.totalGames ? `／総${esc(r.totalGames)}G` : ''}${
           r.pending ? '<span class="warn">未送信</span>' : ''}</div>
         <div class="rbar">${(r.result?.pct ?? []).map((p, s) => `
           <span class="${s + 1 === r.result.best ? 'top' : ''}">${s + 1}<b>${esc(p)}</b></span>`).join('')}</div>

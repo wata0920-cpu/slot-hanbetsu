@@ -51,16 +51,20 @@ input[type=search] {
 
 /* ── 判別画面 ── */
 .back { display: inline-block; padding: 8px 0; text-decoration: none; font-size: 14px; }
-.games {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  background: var(--card); border-radius: 12px; padding: 6px 6px 6px 14px; margin: 0 0 18px;
+/* ゲーム数（総・通常時・AT中）をまとめた枠 */
+.games { background: var(--card); border-radius: 12px; padding: 0 6px 0 14px; margin: 0 0 6px; }
+.games label, .atg {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; min-height: 52px;
 }
-.games span { font-size: 14px; font-weight: 600; }
+.games label + label, .atg { border-top: 1px solid var(--line); }
+.games span { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.games span small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
 .games input {
   width: 8em; font-size: 20px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums;
   border: 0; border-radius: 8px; padding: 6px 10px; background: var(--soft);
 }
-.games { margin-bottom: 6px; }
+.atg b { font-size: 18px; font-weight: 700; padding-right: 10px; font-variant-numeric: tabular-nums; text-align: right; }
+.atg b.err { font-size: 12px; }
 .gnotes { font-size: 11px; margin: 0 4px 18px; line-height: 1.45; }
 .gnotes p { margin: 0 0 2px; }
 .group { margin: 0 0 18px; }

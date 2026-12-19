@@ -33,10 +33,21 @@ export const softWeights = item => item.weights ?? SOFT_PRESETS[item.soft] ?? nu
 // 弱い示唆か（係数付きで、控えめに計算へ入れるもの）
 export const isSoftHint = item => isHint(item) && !isHardHint(item) && !!softWeights(item);
 
+// AT中ゲーム数 = 総ゲーム数 − 通常時ゲーム数（両方入っていて、矛盾がないときだけ。それ以外は null）
+// obs.games = 通常時ゲーム数、obs.totalGames = 総ゲーム数（AT込み）
+export function atGames(obs) {
+  const total = obs.totalGames || 0, normal = obs.games || 0;
+  return total > 0 && normal > 0 && total >= normal ? total - normal : null;
+}
+
 // 試行回数（何回のうち何回出たか、の「何回」）
-// 通常は総ゲーム数。base があれば、その項目の回数（例: BIG 1回あたり）
+// - base があれば、その項目の回数（例: BIG 1回あたり）
+// - per: 'total' なら総ゲーム数、'at' なら AT中ゲーム数、指定なしなら通常時ゲーム数
 export function trials(item, obs) {
-  return item.base ? (obs.counts[item.base] || 0) : (obs.games || 0);
+  if (item.base) return obs.counts[item.base] || 0;
+  if (item.per === 'total') return obs.totalGames || 0;
+  if (item.per === 'at') return atGames(obs) ?? 0;
+  return obs.games || 0;
 }
 
 // items: 機種データの判別項目、obs: { games: 総ゲーム数, counts: { 項目id: 回数 } }
