@@ -3,7 +3,7 @@
 // 電波がないときはそこから表示することで、オフラインでも使えるようにする。
 
 // アプリの部品を変えたときは、この番号を上げると古い保存分が入れ替わる
-const CACHE = 'hanbetsu-v5';
+const CACHE = 'hanbetsu-v6';
 
 // 最初に必ず保存しておくファイル
 const SHELL = [
@@ -72,21 +72,21 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return; // それ以外の外部への通信（ログイン・記録の送信など）は触らない
 
-  // 機種データ（machines/）はネット優先: 新しい台をすぐ反映したいので。
-  // ただしホールで電波が弱いと待たされるため、3秒で諦めて保存分を出す
-  if (url.pathname.includes('/machines/')) {
-    e.respondWith(networkFirst(req, 3000));
-    return;
-  }
-  // それ以外（画面の部品）は保存分を先に出し、裏で最新版に更新しておく
-  e.respondWith(staleWhileRevalidate(req));
+  // 画面の部品も機種データも「ネット優先」: 電波があれば常に最新版を使う。
+  // （以前は画面の部品だけ保存分を先に出していたが、古い部品と新しい機種データが
+  //   組み合わさってエラーになったため、すべて同じやり方にそろえた）
+  // ホールで電波が弱いと待たされるため、3秒で諦めて保存分を出す
+  e.respondWith(networkFirst(req, 3000));
 });
 
 async function networkFirst(req, timeout) {
   const cache = await caches.open(CACHE);
   try {
+    // cache: 'no-cache' = ブラウザの一時保存（最大10分ほど残る）を使わず、サーバーに更新を確認する
+    // （ページそのものの読み込みは、決まりで設定を付けられないので URL で取り直す）
+    const fresh = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache' }) : fetch(req, { cache: 'no-cache' });
     const res = await Promise.race([
-      fetch(req),
+      fresh,
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), timeout))
     ]);
     if (res.ok) {
@@ -98,18 +98,13 @@ async function networkFirst(req, timeout) {
   } catch {
     const hit = await cache.match(req, { ignoreSearch: true });
     if (hit) return hit;
+    // ページそのものを開こうとしたときは、保存してあるトップページを出す
+    if (req.mode === 'navigate') {
+      const index = await cache.match('index.html');
+      if (index) return index;
+    }
     return new Response(JSON.stringify({ error: 'offline' }), {
       status: 503, headers: { 'Content-Type': 'application/json' }
     });
   }
-}
-
-async function staleWhileRevalidate(req) {
-  const cache = await caches.open(CACHE);
-  const hit = await cache.match(req, { ignoreSearch: true });
-  const update = fetch(req).then(res => {
-    if (res.ok) cache.put(req, res.clone());
-    return res;
-  }).catch(() => null);
-  return hit || (await update) || cache.match('index.html');
 }
