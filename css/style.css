@@ -72,8 +72,9 @@ input[type=search] {
 }
 .atg b { font-size: 18px; font-weight: 700; padding-right: 10px; font-variant-numeric: tabular-nums; text-align: right; }
 .atg b.err { font-size: 12px; }
-.gnotes { font-size: 11px; margin: 0 4px 18px; line-height: 1.45; }
-.gnotes p { margin: 0 0 2px; }
+/* ゲーム数の下の短い注意書き（1行に収め、はみ出す分は … で省略） */
+.gnotes { font-size: 11px; margin: 0 4px 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.games input.need { box-shadow: inset 0 0 0 2px var(--accent); }
 .group { margin: 0 0 18px; }
 /* まだ押していない（数えていない）項目は薄く表示 */
 .counter.idle .info b { color: var(--muted); font-weight: 500; }

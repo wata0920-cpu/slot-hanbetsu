@@ -87,6 +87,10 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
     if (b.dataset.act === 'logout') cloud.logout().then(() => toast('ログアウトしました'));
   });
 
+  // 画面の中でエラーが起きたら、画面上部に内容を出す（スマホで原因を伝えてもらうため）
+  addEventListener('error', e => toast(`エラー: ${e.message}`, true, 6000));
+  addEventListener('unhandledrejection', e => toast(`エラー: ${e.reason?.message ?? e.reason}`, true, 6000));
+
   let list = null; // 機種一覧（machines/index.json）
 
   async function route() {
@@ -195,10 +199,7 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
         </label>
         <div class="atg"><span>AT中ゲーム数<small>自動計算（総 − 通常時）</small></span><b id="atg">—</b></div>
       </div>
-      <div class="gnotes muted">
-        ${mc.gamesNote ? `<p>${esc(mc.gamesNote)}</p>` : ''}
-        <p>＋か−を押した項目だけ計算に使います。0回だったときは、0のまま−を1回押してください。</p>
-      </div>
+      <p class="gnotes muted">${esc([mc.gamesNote, '＋−を押した項目だけ計算'].filter(Boolean).join('／'))}</p>
 
       ${hist ? `
         <section class="group history">
@@ -299,6 +300,8 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       <div class="dock" id="dock" aria-label="設定ごとの可能性（要約）"></div>`;
 
     const $ = s => view.querySelector(s);
+    // 通常時ゲーム数あたりの項目を数えているのに、通常時ゲーム数が空のとき true
+    const needNormal = () => !(obs.games > 0) && mc.items.some(it => !isHint(it) && !it.base && !it.per && counted(it));
 
     // ───────── 当たり履歴 ─────────
     // 種類を選び、入力欄（例: 前回ATから・液晶右下）を入れて追加する。
@@ -398,6 +401,7 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       const bad = obs.totalGames > 0 && obs.games > obs.totalGames;
       atg.textContent = bad ? '通常時が総ゲーム数より多くなっています' : at === null ? '—' : `${at.toLocaleString()} G`;
       atg.classList.toggle('err', bad);
+      $('#games').classList.toggle('need', needNormal()); // 通常時ゲーム数が空なら枠を赤くする
       for (const it of mc.items) {
         const k = obs.counts[it.id] || 0;
         view.querySelector(`[data-count="${it.id}"]`).textContent = k;
@@ -426,6 +430,8 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
         <div class="${p === top && r.used.length ? 'top' : ''}"><span>${s + 1}</span><b>${p.toFixed(1)}</b></div>`).join('');
       $('#rmsg').textContent = r.conflict
         ? '示唆どうしが矛盾しています（どの設定もありえない状態です）。押し間違いがないか確認してください。'
+        : needNormal()
+        ? '通常時ゲーム数を入れてください（空のままだと計算できません）'
         : !r.used.length
         ? 'ゲーム数を入力すると計算が始まります。'
         : r.skipped.length
@@ -445,6 +451,7 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       obs.tracked[id] = true; // 0回のまま－を押した場合も「0回だった」として計算に入れる
       if (b.dataset.d === '1') navigator.vibrate?.(15); // 押したことが手に伝わるよう軽く振動（対応端末のみ）
       update('保存しました');
+      if (needNormal()) toast('通常時ゲーム数を入れてください（空だと計算されません）', true, 2500);
     }, { signal });
 
     $('#games').addEventListener('input', e => {
