@@ -95,6 +95,8 @@ tbody th { text-align: left; font-weight: 600; }
 tbody tr:last-child > * { border-bottom: 0; }
 th small { display: block; font-weight: 400; color: var(--muted); }
 
+.small { font-size: 12px; }
+.saved { font-size: 11px; text-align: center; margin: 0 0 4px; }
 .reset { width: 100%; padding: 10px; background: none; color: var(--muted); border: 0; font-size: 13px; cursor: pointer; }
 .reset.armed { color: var(--accent); font-weight: 600; }
 

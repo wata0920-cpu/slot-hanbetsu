@@ -3,7 +3,7 @@
 // 電波がないときはそこから表示することで、オフラインでも使えるようにする。
 
 // アプリの部品を変えたときは、この番号を上げると古い保存分が入れ替わる
-const CACHE = 'hanbetsu-v1';
+const CACHE = 'hanbetsu-v2';
 
 // 最初に必ず保存しておくファイル
 const SHELL = [
@@ -22,7 +22,8 @@ const SHELL = [
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL);
+    // cache: 'reload' = ブラウザの一時保存を使わず、必ず最新のファイルを取りに行く
+    await cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })));
     await cacheAllMachines(cache, await cache.match('machines/index.json'));
     await self.skipWaiting();
   })());

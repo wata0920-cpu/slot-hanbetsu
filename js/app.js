@@ -9,12 +9,21 @@ import { estimate, itemProbs, trials } from './bayes.js';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-  // 端末内の一時保存（localStorage）。使えない環境でも止まらないようにする
+  // 端末内の保存（localStorage）。カウントは押すたびに自動で保存され、
+  // 開き直しても残る。消えるのは「リセット」を押したときだけ
   const store = {
+    ok: (() => { // この端末で保存できるか最初に試す
+      try { localStorage.setItem('hanbetsu:test', '1'); localStorage.removeItem('hanbetsu:test'); return true; }
+      catch { return false; }
+    })(),
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
-    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
     del(k) { try { localStorage.removeItem(k); } catch {} }
   };
+
+  // 画面を切り替えるたびに、前の画面のボタン処理を外す（重なって二重に数えないように）
+  let screen = null;
+  const newScreen = () => { screen?.abort(); screen = new AbortController(); return screen.signal; };
 
   async function getJSON(path) {
     const r = await fetch(path, { cache: 'no-cache' });
@@ -41,6 +50,7 @@ import { estimate, itemProbs, trials } from './bayes.js';
 
   // ───────── トップページ（台を選ぶ） ─────────
   function showTop(msg) {
+    newScreen();
     document.title = 'スロット設定判別';
     view.innerHTML = `
       <header class="hero">
@@ -65,6 +75,7 @@ import { estimate, itemProbs, trials } from './bayes.js';
 
   // ───────── 判別画面 ─────────
   function showMachine(mc) {
+    const signal = newScreen();
     document.title = `${mc.name}｜設定判別`;
     const key = 'hanbetsu:obs:' + mc.id; // 途中経過の保存場所（台ごと）
     const obs = store.get(key) ?? { games: 0, counts: {} };
@@ -79,6 +90,7 @@ import { estimate, itemProbs, trials } from './bayes.js';
       <a class="back" href="#">← 台を選ぶ</a>
       <h1>${esc(mc.name)}</h1>
       ${mc.isSample ? '<p class="note">動作確認用の仮データです。実在の機種の数値ではありません。</p>' : ''}
+      ${store.ok ? '' : '<p class="err small">この端末ではデータを保存できません。開き直すとカウントが消えます。Safari のプライベートブラウズ中なら、通常のタブで開いてください。</p>'}
 
       <label class="games" for="games"><span>総ゲーム数</span>
         <input id="games" type="number" inputmode="numeric" min="0" placeholder="0" value="${obs.games || ''}">
@@ -133,6 +145,7 @@ import { estimate, itemProbs, trials } from './bayes.js';
         <p class="muted">データ更新日：${esc(mc.updated)}</p>
       </section>
 
+      <p class="saved muted" id="saved">${store.ok ? '入力は自動で端末に保存されます' : ''}</p>
       <button id="reset" class="reset">カウントをリセット</button>
 
       <div class="dock" id="dock" aria-label="設定ごとの可能性（要約）"></div>`;
@@ -162,7 +175,7 @@ import { estimate, itemProbs, trials } from './bayes.js';
         : r.skipped.length
           ? `回数が分母を超えている項目は計算から外しています：${r.skipped.map(i => i.label).join('、')}`
           : `${r.used.length} 項目から計算しています。ゲーム数が少ないうちは結果がぶれやすいです。`;
-      store.set(key, obs);
+      if (!store.set(key, obs) && store.ok) $('#saved').textContent = '保存に失敗しました（端末の空き容量や設定を確認してください）';
     }
 
     // ＋／－ボタン（まとめて1か所で受け取る）
@@ -173,7 +186,7 @@ import { estimate, itemProbs, trials } from './bayes.js';
       obs.counts[id] = Math.max(0, (obs.counts[id] || 0) + Number(b.dataset.d));
       if (b.dataset.d === '1') navigator.vibrate?.(15); // 押したことが手に伝わるよう軽く振動（対応端末のみ）
       update();
-    });
+    }, { signal });
 
     $('#games').addEventListener('input', e => {
       obs.games = Math.max(0, Math.floor(Number(e.target.value) || 0));
