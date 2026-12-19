@@ -160,8 +160,8 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       : it.per === 'total' ? '総ゲーム数あたり'
       : it.per === 'at' ? 'AT中ゲーム数あたり'
       : '';
-    // 注意書きは、同じグループに同じ注記が何度も出ないよう、注記のある項目だけ載せる
-    const warned = mc.items.filter(i => i.unverified && i.note);
+    // 注意書きに載せる項目（注記 note がある項目。同じ注記が何度も出ないよう、注記のある項目だけ）
+    const warned = mc.items.filter(i => i.note);
 
     // カウンター1行分（−／回数／＋）
     const counterHTML = it => `
@@ -200,12 +200,6 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
         <p>＋か−を押した項目だけ計算に使います。0回だったときは、0のまま−を1回押してください。</p>
       </div>
 
-      ${countGroups.map(g => `
-        <section class="group">
-          <h2>${esc(g)}</h2>
-          <div class="list">${inGroup(g).map(counterHTML).join('')}</div>
-        </section>`).join('')}
-
       ${hist ? `
         <section class="group history">
           <h2>当たり履歴</h2>
@@ -219,6 +213,12 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
           </div>
           <ol class="hlist" id="hlist"></ol>
         </section>` : ''}
+
+      ${countGroups.map(g => `
+        <section class="group">
+          <h2>${esc(g)}</h2>
+          <div class="list">${inGroup(g).map(counterHTML).join('')}</div>
+        </section>`).join('')}
 
       ${hintGroups.length ? `
         <section class="group">
