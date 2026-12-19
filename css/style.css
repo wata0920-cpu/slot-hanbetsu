@@ -72,6 +72,20 @@ input[type=search] {
 .plus { width: 44px; height: 44px; font-size: 22px; font-weight: 600; background: var(--accent); color: #fff; }
 .plus:active, .minus:active { transform: scale(.92); }
 
+/* 示唆のグループ（たためる） */
+.hints { margin-bottom: 6px; }
+.hints summary {
+  display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+  background: var(--card); border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 14px;
+  list-style: none;
+}
+.hints summary::-webkit-details-marker { display: none; }
+.hints summary::after { content: "＋"; color: var(--muted); font-weight: 400; margin-left: 8px; }
+.hints[open] summary::after { content: "－"; }
+.hints[open] summary { border-radius: 12px 12px 0 0; border-bottom: 1px solid var(--line); }
+.hints[open] .list { border-radius: 0 0 12px 12px; }
+.gsum { margin-left: auto; color: var(--accent); font-size: 13px; }
+
 .result, .notes { background: var(--card); border-radius: 12px; padding: 12px 14px; margin: 0 0 18px; }
 .result h2, .notes h2 { margin-left: 0; }
 .row { display: grid; grid-template-columns: 3.4em 1fr 3.6em; align-items: center; gap: 10px; padding: 3px 0; font-size: 13px; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,78 @@
+{
+  "id": "l-tokyo-ghoul",
+  "name": "L 東京喰種",
+  "maker": "スパイキー",
+  "updated": "2026-12-19",
+  "gamesLabel": "通常時ゲーム数",
+  "notes": [
+    "通常時のゲーム数（AT・CZ中を除く）を入力してください。",
+    "示唆の「濃厚」「否定」は、出たら当てはまらない設定を0%にします。「示唆（弱・強）」は出現率が公開されていないため計算に使わず、記録だけです。",
+    "AT初当たり・CZ合算・100G以内のCZ当選率は、CZやエピソードボーナスと同じ情報を二重に数えて結果が偏るため、計算に入れていません（下の「参考」に掲載）。",
+    "照合: レミニセンスの設定4はパチセブンのみ 1/276.6、なな徹・DMMぱちタウンは 1/276.7。CZ合算 1/233.1 と計算が合う 1/276.7 を採用。"
+  ],
+  "sources": [
+    { "name": "なな徹（確率・機械割）2026/11/09更新", "url": "https://nana-press.com/kaiseki/machine/889/27002/" },
+    { "name": "なな徹（設定差・設定判別まとめ）2026/11/22更新", "url": "https://nana-press.com/kaiseki/machine/889/27249/" },
+    { "name": "なな徹（AT直撃抽選）2026/11/22更新", "url": "https://nana-press.com/kaiseki/machine/889/30409/" },
+    { "name": "パチセブン（機種ページ）2026/08/03更新", "url": "https://pachiseven.jp/machines/7113" },
+    { "name": "DMMぱちタウン（機種ページ）2026/12/16更新", "url": "https://p-town.dmm.com/machines/4742" }
+  ],
+  "items": [
+    { "id": "rem", "group": "CZ・ボーナス", "label": "レミニセンス（CZ）", "denoms": [300.5, 295.1, 287.6, 276.7, 262.7, 251.2] },
+    { "id": "rize", "group": "CZ・ボーナス", "label": "大喰いの利世（上位CZ）", "denoms": [2079.1, 1906.5, 1722.8, 1478.9, 1226.6, 1074.9] },
+    { "id": "epi", "group": "CZ・ボーナス", "label": "エピソードボーナス", "denoms": [6620.2, 5879.7, 5114.5, 4062.5, 3166.7, 2639.5] },
+    { "id": "direct", "group": "CZ・ボーナス", "label": "AT直撃", "denoms": [28460.6, 24453.5, 18093.0, 12019.5, 8615.4, 7036.8],
+      "note": "CZ・エピソードボーナス・引き戻し・天井を経由しないAT当選" },
+    { "id": "lowrep", "group": "小役", "label": "下段リプレイ", "denoms": [1260.3, 1213.6, 1170.3, 1129.9, 1092.3, 1024.0] },
+
+    { "id": "czEndSuzuya", "group": "CZ終了画面", "type": "hint", "label": "鈴屋什造", "effect": "偶数設定濃厚", "allow": [0, 1, 0, 1, 0, 1] },
+    { "id": "czEndOwl", "group": "CZ終了画面", "type": "hint", "label": "梟", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "czEndArima", "group": "CZ終了画面", "type": "hint", "label": "有馬貴将", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "atEndAmon", "group": "AT終了画面", "type": "hint", "label": "亜門鋼太朗＆真戸暁", "effect": "奇数設定示唆" },
+    { "id": "atEndSuzuya", "group": "AT終了画面", "type": "hint", "label": "鈴屋什造＆篠原幸紀", "effect": "偶数設定示唆" },
+    { "id": "atEndRize", "group": "AT終了画面", "type": "hint", "label": "神代利世", "effect": "設定1否定", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "atEndHinami", "group": "AT終了画面", "type": "hint", "label": "笛口雛実＆笛口リョーコ", "effect": "高設定示唆（弱）" },
+    { "id": "atEndUta", "group": "AT終了画面", "type": "hint", "label": "ウタ＆イトリ＆四方蓮示", "effect": "高設定示唆（強）" },
+    { "id": "atEndKaneki", "group": "AT終了画面", "type": "hint", "label": "金木研＆霧嶋董香", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "atEndAll", "group": "AT終了画面", "type": "hint", "label": "あんていく全員集合", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "trophyBronze", "group": "ナミちゃんトロフィー", "type": "hint", "label": "銅", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1], "unverified": true,
+      "note": "トロフィーはなな徹・DMMぱちタウンに掲載。パチセブンには記載がなく、なな徹は「他機種を参考」と注記しています。" },
+    { "id": "trophySilver", "group": "ナミちゃんトロフィー", "type": "hint", "label": "銀", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1], "unverified": true },
+    { "id": "trophyGold", "group": "ナミちゃんトロフィー", "type": "hint", "label": "金", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1], "unverified": true },
+    { "id": "trophyGhoul", "group": "ナミちゃんトロフィー", "type": "hint", "label": "喰種柄", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1], "unverified": true },
+    { "id": "trophyRainbow", "group": "ナミちゃんトロフィー", "type": "hint", "label": "虹", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1], "unverified": true },
+
+    { "id": "invEven", "group": "月山招待状", "type": "hint", "label": "偶にはディナーでもどうだい？", "effect": "偶数設定示唆" },
+    { "id": "invNot1", "group": "月山招待状", "type": "hint", "label": "不思議な香りだ…", "effect": "設定1否定", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "invNot2", "group": "月山招待状", "type": "hint", "label": "君はなかなかの活字中毒らしいね", "effect": "設定2否定", "allow": [1, 0, 1, 1, 1, 1] },
+    { "id": "invNot3", "group": "月山招待状", "type": "hint", "label": "本は良いよね…", "effect": "設定3否定", "allow": [1, 1, 0, 1, 1, 1] },
+    { "id": "invNot4", "group": "月山招待状", "type": "hint", "label": "僕としたことがすまない", "effect": "設定4否定", "allow": [1, 1, 1, 0, 1, 1] },
+    { "id": "inv4up", "group": "月山招待状", "type": "hint", "label": "存分に楽しもうじゃないか", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "inv6", "group": "月山招待状", "type": "hint", "label": "特別な夜を楽しもうじゃないか", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "over456", "group": "獲得枚数表示（AT中）", "type": "hint", "label": "456 OVER", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "over666", "group": "獲得枚数表示（AT中）", "type": "hint", "label": "666 OVER", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+    { "id": "over993", "group": "獲得枚数表示（AT中）", "type": "hint", "label": "1000-7 OVER", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "cardWhite", "group": "エンディングのカード", "type": "hint", "label": "白カード", "effect": "奇数設定示唆" },
+    { "id": "cardBlue", "group": "エンディングのカード", "type": "hint", "label": "青カード", "effect": "偶数設定示唆" },
+    { "id": "cardRed", "group": "エンディングのカード", "type": "hint", "label": "赤カード", "effect": "高設定示唆" },
+    { "id": "cardSuzuya", "group": "エンディングのカード", "type": "hint", "label": "銅・鈴屋什造", "effect": "設定1否定", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "cardTakatsuki", "group": "エンディングのカード", "type": "hint", "label": "銅・高槻泉", "effect": "設定2否定", "allow": [1, 0, 1, 1, 1, 1] },
+    { "id": "cardOwl", "group": "エンディングのカード", "type": "hint", "label": "銅・梟", "effect": "設定3否定", "allow": [1, 1, 0, 1, 1, 1] },
+    { "id": "cardEto", "group": "エンディングのカード", "type": "hint", "label": "銅・エト", "effect": "設定4否定", "allow": [1, 1, 1, 0, 1, 1] },
+    { "id": "cardKaneki", "group": "エンディングのカード", "type": "hint", "label": "銀・金木研", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "cardRize", "group": "エンディングのカード", "type": "hint", "label": "金・神代利世", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "cardOneEyedOwl", "group": "エンディングのカード", "type": "hint", "label": "金・隻眼の梟", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "cardArima", "group": "エンディングのカード", "type": "hint", "label": "虹・有馬貴将", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] }
+  ],
+  "reference": [
+    { "label": "AT初当たり", "values": ["1/394.4", "1/380.5", "1/357.0", "1/325.9", "1/291.2", "1/261.3"] },
+    { "label": "CZ合算", "values": ["1/262.6", "1/255.6", "1/246.5", "1/233.1", "1/216.4", "1/203.7"] },
+    { "label": "100G以内のCZ当選率", "values": ["19.58%", "21.04%", "23.15%", "26.37%", "31.96%", "36.01%"] },
+    { "label": "AT引き戻し", "values": ["7.81%", "7.81%", "9.38%", "10.94%", "12.50%", "15.23%"] },
+    { "label": "機械割", "values": ["97.5%", "99.0%", "101.6%", "105.6%", "110.3%", "114.9%"] }
+  ]
+}

@@ -1,7 +1,7 @@
 // 画面の表示と操作をまとめたファイル
 // URL の「#」以降で画面を切り替える
 //   # なし = トップ、#m-機種id = その台の判別画面、#records = 記録一覧
-import { estimate, itemProbs, trials } from './bayes.js';
+import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
 
 {
   const view = document.getElementById('view');
@@ -141,9 +141,28 @@ import { estimate, itemProbs, trials } from './bayes.js';
     obs.counts ??= {};
     const byId = Object.fromEntries(mc.items.map(i => [i.id, i]));
     const groups = [...new Set(mc.items.map(i => i.group))];
+    const inGroup = g => mc.items.filter(i => i.group === g);
+    // 数える項目のグループと、示唆（出たら押す）のグループに分ける
+    const countGroups = groups.filter(g => !inGroup(g).every(isHint));
+    const hintGroups = groups.filter(g => inGroup(g).every(isHint));
     const fmt = (it, p) => it.probs ? `${(p * 100).toFixed(1)}%` : `1/${(1 / p).toFixed(1)}`;
     const unit = it => it.base ? `${byId[it.base]?.label ?? it.base} 1回あたり` : '';
-    const warned = mc.items.filter(i => i.unverified);
+    // 注意書きは、同じグループに同じ注記が何度も出ないよう、注記のある項目だけ載せる
+    const warned = mc.items.filter(i => i.unverified && i.note);
+
+    // カウンター1行分（−／回数／＋）
+    const counterHTML = it => `
+      <div class="counter" data-id="${esc(it.id)}">
+        <div class="info">
+          <b>${esc(it.label)}${it.unverified ? '<span class="warn">要注意</span>' : ''}</b>
+          <small>${isHint(it)
+            ? `${esc(it.effect)}${isHardHint(it) ? '' : '・計算に使わない'}`
+            : `${esc(unit(it))}${unit(it) ? '・' : ''}<span data-rate="${esc(it.id)}">—</span>`}</small>
+        </div>
+        <button class="minus" data-d="-1" aria-label="${esc(it.label)}を1減らす">−</button>
+        <output data-count="${esc(it.id)}">0</output>
+        <button class="plus" data-d="1" aria-label="${esc(it.label)}を1増やす">+</button>
+      </div>`;
 
     view.innerHTML = `
       <a class="back" href="#">← 台を選ぶ</a>
@@ -151,26 +170,25 @@ import { estimate, itemProbs, trials } from './bayes.js';
       ${mc.isSample ? '<p class="note">動作確認用の仮データです。実在の機種の数値ではありません。</p>' : ''}
       ${store.ok ? '' : '<p class="err small">この端末ではデータを保存できません。開き直すとカウントが消えます。Safari のプライベートブラウズ中なら、通常のタブで開いてください。</p>'}
 
-      <label class="games" for="games"><span>総ゲーム数</span>
+      <label class="games" for="games"><span>${esc(mc.gamesLabel ?? '総ゲーム数')}</span>
         <input id="games" type="number" inputmode="numeric" min="0" placeholder="0" value="${obs.games || ''}">
       </label>
 
-      ${groups.map(g => `
+      ${countGroups.map(g => `
         <section class="group">
           <h2>${esc(g)}</h2>
-          <div class="list">
-          ${mc.items.filter(i => i.group === g).map(it => `
-            <div class="counter" data-id="${esc(it.id)}">
-              <div class="info">
-                <b>${esc(it.label)}${it.unverified ? '<span class="warn">要注意</span>' : ''}</b>
-                <small>${esc(unit(it))}${unit(it) ? '・' : ''}<span data-rate="${esc(it.id)}">—</span></small>
-              </div>
-              <button class="minus" data-d="-1" aria-label="${esc(it.label)}を1減らす">−</button>
-              <output data-count="${esc(it.id)}">0</output>
-              <button class="plus" data-d="1" aria-label="${esc(it.label)}を1増やす">+</button>
-            </div>`).join('')}
-          </div>
+          <div class="list">${inGroup(g).map(counterHTML).join('')}</div>
         </section>`).join('')}
+
+      ${hintGroups.length ? `
+        <section class="group">
+          <h2>設定示唆（出たら押す）</h2>
+          ${hintGroups.map((g, gi) => `
+            <details class="hints">
+              <summary><span>${esc(g)}</span><span class="gsum" data-g="${gi}"></span></summary>
+              <div class="list">${inGroup(g).map(counterHTML).join('')}</div>
+            </details>`).join('')}
+        </section>` : ''}
 
       <section class="result">
         <h2>設定ごとの可能性</h2>
@@ -193,9 +211,17 @@ import { estimate, itemProbs, trials } from './bayes.js';
         <summary>設定差の表</summary>
         <div class="scroll"><table>
           <thead><tr><th>項目</th>${[1, 2, 3, 4, 5, 6].map(s => `<th>設定${s}</th>`).join('')}</tr></thead>
-          <tbody>${mc.items.map(it => `<tr><th>${esc(it.label)}${it.base ? `<small>（${esc(unit(it))}）</small>` : ''}</th>${
-            itemProbs(it).map(p => `<td>${fmt(it, p)}</td>`).join('')}</tr>`).join('')}</tbody>
+          <tbody>${mc.items.filter(it => !isHint(it)).map(it => `<tr><th>${esc(it.label)}${it.base ? `<small>（${esc(unit(it))}）</small>` : ''}</th>${
+            itemProbs(it).map(p => `<td>${fmt(it, p)}</td>`).join('')}</tr>`).join('')}
+            ${mc.items.filter(isHardHint).map(it => `<tr><th>${esc(it.label)}<small>${esc(it.group)}・${esc(it.effect)}</small></th>${
+              it.allow.map(a => `<td>${a ? '○' : '×'}</td>`).join('')}</tr>`).join('')}</tbody>
         </table></div>
+        ${mc.reference?.length ? `
+          <p class="muted small">参考（計算には使っていない設定差）</p>
+          <div class="scroll"><table>
+            <thead><tr><th>項目</th>${[1, 2, 3, 4, 5, 6].map(s => `<th>設定${s}</th>`).join('')}</tr></thead>
+            <tbody>${mc.reference.map(r => `<tr><th>${esc(r.label)}</th>${r.values.map(v => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table></div>` : ''}
       </details>
 
       ${warned.length || mc.notes?.length ? `
@@ -203,7 +229,7 @@ import { estimate, itemProbs, trials } from './bayes.js';
           <h2>注意書き</h2>
           <ul>
             ${(mc.notes ?? []).map(n => `<li>${esc(n)}</li>`).join('')}
-            ${warned.map(i => `<li><b>${esc(i.label)}</b>：${esc(i.note ?? '数値の裏が取れていません。')}</li>`).join('')}
+            ${warned.map(i => `<li><b>${esc(isHint(i) ? i.group : i.label)}</b>：${esc(i.note ?? '数値の裏が取れていません。')}</li>`).join('')}
           </ul>
         </section>` : ''}
 
@@ -226,11 +252,18 @@ import { estimate, itemProbs, trials } from './bayes.js';
     // msg を渡したとき（＝自分で数値を変えたとき）だけ、画面上部に一瞬お知らせを出す
     function update(msg) {
       for (const it of mc.items) {
-        const k = obs.counts[it.id] || 0, n = trials(it, obs);
+        const k = obs.counts[it.id] || 0;
         view.querySelector(`[data-count="${it.id}"]`).textContent = k;
+        if (isHint(it)) continue; // 示唆には「実測」がない
+        const n = trials(it, obs);
         view.querySelector(`[data-rate="${it.id}"]`).textContent =
           k > 0 && n > 0 ? fmt(it, k / n) : '—';
       }
+      // 示唆のグループを閉じていても、何回押したか見えるように見出しの横に出す
+      hintGroups.forEach((g, gi) => {
+        const total = inGroup(g).reduce((a, it) => a + (obs.counts[it.id] || 0), 0);
+        view.querySelector(`[data-g="${gi}"]`).textContent = total ? `${total}回` : '';
+      });
       const r = estimate(mc.items, obs);
       const top = Math.max(...r.pct);
       $('#bars').innerHTML = r.pct.map((p, s) => `
@@ -241,8 +274,10 @@ import { estimate, itemProbs, trials } from './bayes.js';
         </div>`).join('');
       $('#dock').innerHTML = r.pct.map((p, s) => `
         <div class="${p === top && r.used.length ? 'top' : ''}"><span>${s + 1}</span><b>${p.toFixed(1)}</b></div>`).join('');
-      $('#rmsg').textContent = !r.used.length
-        ? '総ゲーム数を入力すると計算が始まります。'
+      $('#rmsg').textContent = r.conflict
+        ? '示唆どうしが矛盾しています（どの設定もありえない状態です）。押し間違いがないか確認してください。'
+        : !r.used.length
+        ? `${mc.gamesLabel ?? '総ゲーム数'}を入力すると計算が始まります。`
         : r.skipped.length
           ? `回数が分母を超えている項目は計算から外しています：${r.skipped.map(i => i.label).join('、')}`
           : `${r.used.length} 項目から計算しています。ゲーム数が少ないうちは結果がぶれやすいです。`;
@@ -324,7 +359,7 @@ import { estimate, itemProbs, trials } from './bayes.js';
           date: $('#date').value || today(),
           games: obs.games || 0,
           counts: { ...obs.counts },
-          result: { pct, best: pct.indexOf(Math.max(...pct)) + 1 },
+          result: { pct, best: r.conflict ? null : pct.indexOf(Math.max(...pct)) + 1 },
           clientAt: new Date().toISOString() // 保存した時刻（並べ替えに使う）
         });
         // クラウドに届かなかったとき（ルール未設定など）だけ知らせる
