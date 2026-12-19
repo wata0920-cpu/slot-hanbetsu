@@ -91,7 +91,7 @@ if (hist) {
   for (const t of hist.types ?? []) {
     const name = `履歴の種類 ${t.id}`;
     if (!t.id || !t.label) err(`${name}: id と label が必要です`);
-    if (t.count && !ids.has(t.count)) err(`${name}: count "${t.count}" という項目がありません`);
+    for (const c of t.count == null ? [] : [].concat(t.count)) if (!ids.has(c)) err(`${name}: count "${c}" という項目がありません`);
     if (t.outcome) {
       const ok = v => v === 'at' || v === 'fail';
       if (typeof t.outcome === 'string') { if (!ok(t.outcome)) err(`${name}: outcome は "at" か "fail" です`); }

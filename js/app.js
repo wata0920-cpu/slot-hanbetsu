@@ -329,6 +329,8 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
     // 種類を選び、入力欄（例: 実ゲーム数・液晶右下）を入れて追加する。
     // 種類に count があれば、上のカウンターも自動で +1（履歴を消すと -1）
     const htype = id => hist?.types.find(t => t.id === id);
+    // count は項目IDか、その配列（例: エピソードボーナス → ボーナス初当たりとAT当選の両方 +1）
+    const countsOf = t => t?.count == null ? [] : [].concat(t.count);
     let selType = null, selResult = null, selCard = '', selKake = false;
     const modes = mc.modes; // モード判定のルール（ない台では判定しない）
     // CZ失敗の終了画面カードを選ぶ欄。attr で、追加フォーム用か一覧の行用かを分ける
@@ -422,11 +424,12 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
           }
           const idx = obs.history.findIndex(x => x.id === db.dataset.hdel);
           if (idx >= 0) {
-            const h = obs.history[idx], c = htype(h.type)?.count;
-            if (c) {
+            const h = obs.history[idx];
+            for (const c of countsOf(htype(h.type))) {
               obs.counts[c] = Math.max(0, (obs.counts[c] || 0) - 1);
               // 間違えて追加した履歴を消したときは、そのカウンターを「未入力」に戻す
-              if (h.autoTracked && obs.counts[c] === 0) delete obs.tracked[c];
+              const auto = Array.isArray(h.autoTracked) ? h.autoTracked.includes(c) : h.autoTracked;
+              if (auto && obs.counts[c] === 0) delete obs.tracked[c];
             }
             obs.history.splice(idx, 1);
           }
@@ -439,15 +442,16 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
           if (!t) return toast('種類を選んでください', true);
           const fields = Object.fromEntries(hist.fields.map(fl => [fl.id, $('#hf-' + fl.id).value.trim()]));
           // autoTracked = この履歴で初めてカウンターを「数えている」状態にした（消したときに元に戻すため）
-          const autoTracked = !!t.count && !obs.tracked[t.count] && !(obs.counts[t.count] > 0);
+          const cs = countsOf(t);
+          const autoTracked = cs.filter(c => !obs.tracked[c] && !(obs.counts[c] > 0));
           const oc = modes ? outcomeOf(t, { result: selResult }) : null;
           obs.history.push({ id: Date.now().toString(36), type: t.id, fields, result: selResult, at: new Date().toISOString(), autoTracked,
             ...(oc === 'fail' && selCard ? { card: selCard } : {}), ...(oc === 'at' && selKake ? { kake: true } : {}) });
-          if (t.count) { obs.counts[t.count] = (obs.counts[t.count] || 0) + 1; obs.tracked[t.count] = true; }
+          for (const c of cs) { obs.counts[c] = (obs.counts[c] || 0) + 1; obs.tracked[c] = true; }
           hist.fields.forEach(fl => { $('#hf-' + fl.id).value = ''; });
           selType = null; selResult = null; selCard = ''; selKake = false;
           drawHistoryForm(); drawHistory();
-          update(t.count ? `履歴に追加しました（${byId[t.count]?.label ?? t.count} +1）` : '履歴に追加しました');
+          update(cs.length ? `履歴に追加しました（${cs.map(c => byId[c]?.label ?? c).join('・')} +1）` : '履歴に追加しました');
         }
       }, { signal });
       // 終了画面のカード（選ぶ欄は change で受け取る）
