@@ -9,9 +9,29 @@ export function itemProbs(item) {
 // 示唆の項目か（終了画面・招待状など、出たら押すもの）
 export const isHint = item => item.type === 'hint';
 
-// 計算に使う示唆か（「設定4以上濃厚」「設定1否定」のように、ありえない設定がはっきりするもの）
-// allow がない示唆（「高設定示唆（弱）」など出現率が非公開のもの）は記録だけで、計算には使わない
+// 確定系の示唆か（「設定4以上濃厚」「設定1否定」のように、ありえない設定がはっきりするもの）
 export const isHardHint = item => isHint(item) && Array.isArray(item.allow);
+
+// 弱い示唆（「高設定示唆（強）」「偶数示唆」など）に使う、あらかじめ決めた係数
+// 数字は「その示唆が1回出たとき、設定ごとにどれくらい出やすいとみなすか」の比率。
+// 解析サイトに出現率が載っていないことが多いため、独自に控えめな値にしている（推定）。
+// 機種データに weights（6個の数字）を書けば、そちらが優先される
+export const SOFT_PRESETS = {
+  'high-weak':   [1.0, 1.1, 1.2, 1.3, 1.4, 1.5], // 高設定示唆（弱）
+  'high-mid':    [1.0, 1.2, 1.4, 1.6, 1.8, 2.0], // 高設定示唆（中）
+  'high-strong': [1.0, 1.4, 1.8, 2.2, 2.6, 3.0], // 高設定示唆（強）
+  'odd-weak':    [1.3, 1.0, 1.3, 1.0, 1.3, 1.0], // 奇数設定示唆（弱）
+  'odd':         [1.5, 1.0, 1.5, 1.0, 1.5, 1.0], // 奇数設定示唆
+  'odd-strong':  [1.8, 1.0, 1.8, 1.0, 1.8, 1.0], // 奇数設定示唆（強）
+  'even-weak':   [1.0, 1.3, 1.0, 1.3, 1.0, 1.3], // 偶数設定示唆（弱）
+  'even':        [1.0, 1.5, 1.0, 1.5, 1.0, 1.5], // 偶数設定示唆
+  'even-strong': [1.0, 1.8, 1.0, 1.8, 1.0, 1.8]  // 偶数設定示唆（強）
+};
+
+export const softWeights = item => item.weights ?? SOFT_PRESETS[item.soft] ?? null;
+
+// 弱い示唆か（係数付きで、控えめに計算へ入れるもの）
+export const isSoftHint = item => isHint(item) && !isHardHint(item) && !!softWeights(item);
 
 // 試行回数（何回のうち何回出たか、の「何回」）
 // 通常は総ゲーム数。base があれば、その項目の回数（例: BIG 1回あたり）
@@ -20,16 +40,22 @@ export function trials(item, obs) {
 }
 
 // items: 機種データの判別項目、obs: { games: 総ゲーム数, counts: { 項目id: 回数 } }
+// options.soft: 弱い示唆を計算に入れるか（初期値: 入れる）
 // 戻り値の conflict が true のときは、示唆どうしが矛盾している（押し間違いの可能性）
-export function estimate(items, obs) {
+export function estimate(items, obs, { soft = true } = {}) {
   const logL = [0, 0, 0, 0, 0, 0]; // 設定ごとの「確からしさ」（桁あふれを防ぐため対数で持つ）
   const used = [], skipped = [];
   for (const it of items) {
     const k = obs.counts[it.id] || 0;
     if (isHint(it)) {
-      // 示唆: 1回でも出ていれば、ありえない設定（allow が 0）を除外する
-      if (k > 0 && isHardHint(it)) {
+      if (k <= 0) continue;
+      if (isHardHint(it)) {
+        // 確定系: ありえない設定（allow が 0）を除外する
         it.allow.forEach((a, s) => { if (!a) logL[s] = -Infinity; });
+        used.push(it);
+      } else if (soft && isSoftHint(it)) {
+        // 弱い示唆: 出た回数だけ係数をかける（何回も出るほど効く）
+        softWeights(it).forEach((w, s) => { logL[s] += k * Math.log(w); });
         used.push(it);
       }
       continue;

@@ -1,7 +1,7 @@
 // 画面の表示と操作をまとめたファイル
 // URL の「#」以降で画面を切り替える
 //   # なし = トップ、#m-機種id = その台の判別画面、#records = 記録一覧
-import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
+import { estimate, itemProbs, trials, isHint, isHardHint, isSoftHint, softWeights } from './bayes.js';
 
 {
   const view = document.getElementById('view');
@@ -143,7 +143,9 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
     // 計算に使う項目: 示唆と、数えている項目だけ。
     // 数えていない項目まで「0回」として計算すると、結果が設定の低いほうへ引っぱられるため
     const counted = it => isHint(it) || obs.tracked[it.id] || (obs.counts[it.id] || 0) > 0;
-    const calc = () => estimate(mc.items.filter(counted), obs);
+    // 弱い示唆（係数付き）を計算に入れるか。全機種共通の設定として端末に覚えておく
+    let useSoft = store.get('hanbetsu:soft') ?? true;
+    const calc = () => estimate(mc.items.filter(counted), obs, { soft: useSoft });
     const byId = Object.fromEntries(mc.items.map(i => [i.id, i]));
     const groups = [...new Set(mc.items.map(i => i.group))];
     const inGroup = g => mc.items.filter(i => i.group === g);
@@ -161,7 +163,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
         <div class="info">
           <b>${esc(it.label)}${it.unverified ? '<span class="warn">要注意</span>' : ''}</b>
           <small>${isHint(it)
-            ? `${esc(it.effect)}${isHardHint(it) ? '' : '・計算に使わない'}`
+            ? `${esc(it.effect)}${isHardHint(it) ? '' : isSoftHint(it) ? '・控えめに反映' : '・計算に使わない'}`
             : `${esc(unit(it))}${unit(it) ? '・' : ''}<span data-rate="${esc(it.id)}">—</span>`}</small>
         </div>
         <button class="minus" data-d="-1" aria-label="${esc(it.label)}を1減らす">−</button>
@@ -192,6 +194,11 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
       ${hintGroups.length ? `
         <section class="group">
           <h2>設定示唆（出たら押す）</h2>
+          ${mc.items.some(isSoftHint) ? `
+            <label class="switch">
+              <input type="checkbox" id="soft" ${useSoft ? 'checked' : ''}>
+              <span>弱い示唆（弱・強・奇数／偶数）も係数を付けて計算に入れる</span>
+            </label>` : ''}
           ${hintGroups.map((g, gi) => `
             <details class="hints">
               <summary><span>${esc(g)}</span><span class="gsum" data-g="${gi}"></span></summary>
@@ -223,8 +230,11 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
           <tbody>${mc.items.filter(it => !isHint(it)).map(it => `<tr><th>${esc(it.label)}${it.base ? `<small>（${esc(unit(it))}）</small>` : ''}</th>${
             itemProbs(it).map(p => `<td>${fmt(it, p)}</td>`).join('')}</tr>`).join('')}
             ${mc.items.filter(isHardHint).map(it => `<tr><th>${esc(it.label)}<small>${esc(it.group)}・${esc(it.effect)}</small></th>${
-              it.allow.map(a => `<td>${a ? '○' : '×'}</td>`).join('')}</tr>`).join('')}</tbody>
+              it.allow.map(a => `<td>${a ? '○' : '×'}</td>`).join('')}</tr>`).join('')}
+            ${mc.items.filter(isSoftHint).map(it => `<tr><th>${esc(it.label)}<small>${esc(it.group)}・${esc(it.effect)}（係数・推定）</small></th>${
+              softWeights(it).map(w => `<td>×${w.toFixed(1)}</td>`).join('')}</tr>`).join('')}</tbody>
         </table></div>
+        ${mc.items.some(isSoftHint) ? '<p class="muted small">「係数・推定」の行は、出現率が公開されていない示唆に独自に付けた控えめな重みです（1回出るごとにかけ合わせます）。</p>' : ''}
         ${mc.reference?.length ? `
           <p class="muted small">参考（計算には使っていない設定差）</p>
           <div class="scroll"><table>
@@ -314,6 +324,13 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
       update('保存しました');
     });
 
+    // 弱い示唆を計算に入れるかの切り替え
+    $('#soft')?.addEventListener('change', e => {
+      useSoft = e.target.checked;
+      store.set('hanbetsu:soft', useSoft);
+      update(useSoft ? '弱い示唆を計算に入れました' : '弱い示唆を計算から外しました');
+    });
+
     // リセットは押し間違い防止のため2回押し
     const reset = $('#reset');
     let armed = null;
@@ -373,6 +390,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
           games: obs.games || 0,
           counts: { ...obs.counts },
           tracked: mc.items.filter(i => !isHint(i) && counted(i)).map(i => i.id), // 計算に使った項目
+          softHints: useSoft,               // 弱い示唆を計算に入れたか
           result: { pct, best: r.conflict ? null : pct.indexOf(Math.max(...pct)) + 1 },
           clientAt: new Date().toISOString() // 保存した時刻（並べ替えに使う）
         });
