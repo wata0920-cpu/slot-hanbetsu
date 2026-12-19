@@ -1,5 +1,8 @@
 {
   "machines": [
+    { "id": "mister-juggler", "name": "ミスタージャグラー", "maker": "北電子", "updated": "2026-12-19" },
+    { "id": "ultra-miracle-juggler", "name": "ウルトラミラクルジャグラー", "maker": "北電子", "updated": "2026-12-19" },
+    { "id": "my-juggler-6", "name": "マイジャグラーⅥ", "maker": "北電子", "updated": "2026-12-19" },
     { "id": "l-valvrave2", "name": "Lパチスロ 革命機ヴァルヴレイヴ2", "maker": "SANKYO", "updated": "2026-12-19" },
     { "id": "l-hokuto-tensei2", "name": "スマスロ 北斗の拳 転生の章2", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "l-monkey-turn5", "name": "スマスロ モンキーターンV", "maker": "山佐", "updated": "2026-12-19" },
