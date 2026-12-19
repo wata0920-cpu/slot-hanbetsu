@@ -13,6 +13,19 @@
     "AT初当たり・CZ合算・100G以内のCZ当選率は、CZやエピソードボーナスと同じ情報を二重に数えて結果が偏るため、計算に入れていません（下の「参考」に掲載）。",
     "照合: レミニセンスの設定4はパチセブンのみ 1/276.6、なな徹・DMMぱちタウンは 1/276.7。CZ合算 1/233.1 と計算が合う 1/276.7 を採用。"
   ],
+  "history": {
+    "fields": [
+      { "id": "sinceAt", "label": "前回ATから", "unit": "G" },
+      { "id": "lcd", "label": "液晶右下", "unit": "G/pt" }
+    ],
+    "types": [
+      { "id": "rem", "label": "レミニセンス", "count": "rem", "results": ["成功", "失敗"] },
+      { "id": "rize", "label": "大喰いの利世", "count": "rize", "results": ["成功", "失敗"] },
+      { "id": "epi", "label": "エピソードボーナス", "count": "epi" },
+      { "id": "direct", "label": "AT直撃", "count": "direct" },
+      { "id": "at", "label": "AT（天井など）" }
+    ]
+  },
   "sources": [
     { "name": "なな徹（確率・機械割）2026/11/09更新", "url": "https://nana-press.com/kaiseki/machine/889/27002/" },
     { "name": "なな徹（設定差・設定判別まとめ）2026/11/22更新", "url": "https://nana-press.com/kaiseki/machine/889/27249/" },

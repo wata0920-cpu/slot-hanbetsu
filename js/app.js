@@ -140,6 +140,8 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
     const obs = store.get(key) ?? { games: 0, counts: {} };
     obs.counts ??= {};
     obs.tracked ??= {}; // ＋か－を一度でも押した項目（＝数えている項目）
+    obs.history ??= []; // 当たり履歴（打っている最中の CZ・AT などの記録）
+    const hist = mc.history; // この台の履歴の設定（種類・入力欄）。ない台では履歴欄を出さない
     // 計算に使う項目: 示唆と、数えている項目だけ。
     // 数えていない項目まで「0回」として計算すると、結果が設定の低いほうへ引っぱられるため
     const counted = it => isHint(it) || obs.tracked[it.id] || (obs.counts[it.id] || 0) > 0;
@@ -203,6 +205,20 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
           <h2>${esc(g)}</h2>
           <div class="list">${inGroup(g).map(counterHTML).join('')}</div>
         </section>`).join('')}
+
+      ${hist ? `
+        <section class="group history">
+          <h2>当たり履歴</h2>
+          <div class="hform">
+            <div class="chips" id="htypes">${hist.types.map(t => `<button class="chip" data-htype="${esc(t.id)}">${esc(t.label)}</button>`).join('')}</div>
+            <div class="hfields">${hist.fields.map(fl => `
+              <label>${esc(fl.label)}<input id="hf-${esc(fl.id)}" inputmode="numeric" autocomplete="off" placeholder="${esc(fl.unit ?? '')}"></label>`).join('')}
+            </div>
+            <div class="chips" id="hresults"></div>
+            <button id="hadd" class="primary">履歴に追加</button>
+          </div>
+          <ol class="hlist" id="hlist"></ol>
+        </section>` : ''}
 
       ${hintGroups.length ? `
         <section class="group">
@@ -283,6 +299,96 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       <div class="dock" id="dock" aria-label="設定ごとの可能性（要約）"></div>`;
 
     const $ = s => view.querySelector(s);
+
+    // ───────── 当たり履歴 ─────────
+    // 種類を選び、入力欄（例: 前回ATから・液晶右下）を入れて追加する。
+    // 種類に count があれば、上のカウンターも自動で +1（履歴を消すと -1）
+    const htype = id => hist?.types.find(t => t.id === id);
+    let selType = null, selResult = null;
+
+    function drawHistoryForm() {
+      if (!hist) return;
+      view.querySelectorAll('[data-htype]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.htype === selType)));
+      const t = htype(selType);
+      $('#hresults').innerHTML = t?.results?.length
+        ? `<span class="muted small">結果（あとでも選べます）</span>${t.results.map(r =>
+            `<button class="chip" data-hres="${esc(r)}" aria-pressed="${r === selResult}">${esc(r)}</button>`).join('')}`
+        : '';
+    }
+
+    function drawHistory() {
+      if (!hist) return;
+      const n = obs.history.length;
+      $('#hlist').innerHTML = n ? obs.history.slice().reverse().map((h, i) => {
+        const t = htype(h.type);
+        const vals = hist.fields.filter(fl => h.fields?.[fl.id] !== '' && h.fields?.[fl.id] != null)
+          .map(fl => `${esc(fl.label)} <b>${esc(h.fields[fl.id])}</b>${esc(fl.unit ?? '')}`).join('・');
+        const res = h.result
+          ? `<span class="hres ${h.result === t?.results?.[0] ? 'ok' : ''}">${esc(h.result)}</span>`
+          : (t?.results ?? []).map(r => `<button class="chip sm" data-hset="${esc(h.id)}" data-hres="${esc(r)}">${esc(r)}</button>`).join('');
+        return `<li>
+          <span class="hno">#${n - i}</span>
+          <div class="hmain"><b>${esc(t?.label ?? h.type)}</b><small>${vals || '—'}</small></div>
+          <div class="hside">${res}<button class="link del" data-hdel="${esc(h.id)}">削除</button></div>
+        </li>`;
+      }).join('') : '<li class="muted small">まだ履歴がありません</li>';
+    }
+
+    if (hist) {
+      view.addEventListener('click', e => {
+        const tb = e.target.closest('[data-htype]');
+        if (tb) { selType = tb.dataset.htype === selType ? null : tb.dataset.htype; selResult = null; drawHistoryForm(); return; }
+
+        // 追加フォームの結果ボタン
+        const rb = e.target.closest('#hresults [data-hres]');
+        if (rb) { selResult = rb.dataset.hres === selResult ? null : rb.dataset.hres; drawHistoryForm(); return; }
+
+        // 一覧の行で、あとから結果を付ける
+        const sb = e.target.closest('[data-hset]');
+        if (sb) {
+          const h = obs.history.find(x => x.id === sb.dataset.hset);
+          if (h) { h.result = sb.dataset.hres; drawHistory(); update('結果を記録しました'); }
+          return;
+        }
+
+        // 削除（2回押し）。カウンターも -1 する
+        const db = e.target.closest('[data-hdel]');
+        if (db) {
+          if (!db.classList.contains('armed')) {
+            db.classList.add('armed'); db.textContent = 'もう一度で削除';
+            setTimeout(() => { db.classList.remove('armed'); db.textContent = '削除'; }, 3000);
+            return;
+          }
+          const idx = obs.history.findIndex(x => x.id === db.dataset.hdel);
+          if (idx >= 0) {
+            const h = obs.history[idx], c = htype(h.type)?.count;
+            if (c) {
+              obs.counts[c] = Math.max(0, (obs.counts[c] || 0) - 1);
+              // 間違えて追加した履歴を消したときは、そのカウンターを「未入力」に戻す
+              if (h.autoTracked && obs.counts[c] === 0) delete obs.tracked[c];
+            }
+            obs.history.splice(idx, 1);
+          }
+          drawHistory(); update('履歴を削除しました');
+          return;
+        }
+
+        if (e.target.closest('#hadd')) {
+          const t = htype(selType);
+          if (!t) return toast('種類を選んでください', true);
+          const fields = Object.fromEntries(hist.fields.map(fl => [fl.id, $('#hf-' + fl.id).value.trim()]));
+          // autoTracked = この履歴で初めてカウンターを「数えている」状態にした（消したときに元に戻すため）
+          const autoTracked = !!t.count && !obs.tracked[t.count] && !(obs.counts[t.count] > 0);
+          obs.history.push({ id: Date.now().toString(36), type: t.id, fields, result: selResult, at: new Date().toISOString(), autoTracked });
+          if (t.count) { obs.counts[t.count] = (obs.counts[t.count] || 0) + 1; obs.tracked[t.count] = true; }
+          hist.fields.forEach(fl => { $('#hf-' + fl.id).value = ''; });
+          selType = null; selResult = null;
+          drawHistoryForm(); drawHistory();
+          update(t.count ? `履歴に追加しました（${byId[t.count]?.label ?? t.count} +1）` : '履歴に追加しました');
+        }
+      }, { signal });
+      drawHistoryForm(); drawHistory();
+    }
 
     // 数字や％を表示し直して保存する（入力のたびに呼ぶ）
     // msg を渡したとき（＝自分で数値を変えたとき）だけ、画面上部に一瞬お知らせを出す
@@ -369,11 +475,11 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
     // カウントとゲーム数を消す（ヘッダー右上の「データクリア」と、下の「カウントをリセット」）
     // 消したら「打ち直し」とみなし、次に保存するときは新しい記録にする
     const clearCounts = msg => {
-      obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {};
+      obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {}; obs.history = [];
       delete obs.recordId; delete obs.recordAt; delete obs.savedAt;
       $('#games').value = ''; $('#total').value = '';
       update(msg);
-      drawSaveState();
+      drawSaveState(); drawHistory();
     };
 
     // 押し間違い防止の2回押し。1回目で文言が変わり、3秒以内にもう一度押すと action が実行される
@@ -431,6 +537,7 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
         totalGames: obs.totalGames || 0,  // 総ゲーム数（AT込み）
         atGames: atGames(obs),            // AT中ゲーム数（計算できないときは null）
         counts: { ...obs.counts },
+        history: obs.history.map(h => ({ ...h })), // 当たり履歴
         tracked: mc.items.filter(i => !isHint(i) && counted(i)).map(i => i.id), // 計算に使った項目
         softHints: useSoft,               // 弱い示唆を計算に入れたか
         result: { pct, best: r.conflict ? null : pct.indexOf(Math.max(...pct)) + 1 },
@@ -467,12 +574,12 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       } catch (e) {
         return toast(`保存できませんでした（${e.message}）`, true, 3000);
       }
-      obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {};
+      obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {}; obs.history = [];
       delete obs.unit; delete obs.date; delete obs.hall;
       delete obs.recordId; delete obs.recordAt; delete obs.savedAt;
       $('#games').value = ''; $('#total').value = ''; $('#unit').value = ''; $('#date').value = today();
       update();
-      drawSaveState();
+      drawSaveState(); drawHistory();
       toast('記録を保存して終了しました' + savedMsg(), false, 2500);
     }, canSave);
 
