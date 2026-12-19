@@ -120,6 +120,21 @@ input[type=search] {
 .hside { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .hres { font-size: 12px; font-weight: 600; color: var(--muted); }
 .hres.ok { color: var(--accent); }
+/* モード判定 */
+.hnow { margin: 0 0 8px; padding: 8px 12px; background: var(--card); border-radius: 10px; font-size: 13px; color: var(--muted); }
+.hnow b { font-weight: 600; }
+.hnow.known b { color: var(--accent); }
+.hnow small { font-size: 11px; margin-left: 4px; }
+.hmain small.hmode { color: var(--ink); margin-top: 2px; }
+.hmain small.hmode b { color: var(--accent); font-weight: 600; }
+.hmain > span { margin-top: 4px; }
+.hcard { font-size: 13px; max-width: 100%; margin-top: 4px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); min-height: 32px; }
+.tips { margin-top: 8px; }
+.tips[open] summary { border-radius: 12px 12px 0 0; }
+.tips > :not(summary) { background: var(--card); margin: 0; padding: 4px 14px; }
+.tips > :last-child { padding-bottom: 12px; border-radius: 0 0 12px 12px; }
+.tips h3 { font-size: 13px; padding-top: 10px; }
+.tips ul { padding-left: 28px; font-size: 12px; line-height: 1.6; }
 
 /* 弱い示唆を計算に入れるかのスイッチ */
 .switch { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); margin: 0 4px 8px; cursor: pointer; }

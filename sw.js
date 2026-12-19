@@ -3,7 +3,7 @@
 // 電波がないときはそこから表示することで、オフラインでも使えるようにする。
 
 // アプリの部品を変えたときは、この番号を上げると古い保存分が入れ替わる
-const CACHE = 'hanbetsu-v16';
+const CACHE = 'hanbetsu-v17';
 
 // 最初に必ず保存しておくファイル
 const SHELL = [
@@ -12,6 +12,7 @@ const SHELL = [
   'css/style.css',
   'js/app.js',
   'js/bayes.js',
+  'js/modes.js',
   'js/cloud.js',
   'js/firebase-config.js',
   'manifest.webmanifest',

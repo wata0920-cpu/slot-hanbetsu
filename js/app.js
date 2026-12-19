@@ -2,6 +2,7 @@
 // URL の「#」以降で画面を切り替える
 //   # なし = トップ、#m-機種id = その台の判別画面、#records = 記録一覧
 import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, softWeights } from './bayes.js';
+import { trackModes, modeText, outcomeOf } from './modes.js';
 
 {
   const view = document.getElementById('view');
@@ -204,15 +205,24 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       ${hist ? `
         <section class="group history">
           <h2>当たり履歴</h2>
+          ${mc.modes ? '<p class="hnow" id="hnow"></p>' : ''}
           <div class="hform">
             <div class="chips" id="htypes">${hist.types.map(t => `<button class="chip" data-htype="${esc(t.id)}">${esc(t.label)}</button>`).join('')}</div>
             <div class="hfields">${hist.fields.map(fl => `
               <label>${esc(fl.label)}<input id="hf-${esc(fl.id)}" inputmode="numeric" autocomplete="off" placeholder="${esc(fl.unit ?? '')}"></label>`).join('')}
             </div>
             <div class="chips" id="hresults"></div>
+            <div class="chips" id="hextra"></div>
             <button id="hadd" class="primary">履歴に追加</button>
           </div>
           <ol class="hlist" id="hlist"></ol>
+          ${mc.modes?.tips?.length ? `
+            <details class="hints tips">
+              <summary>モードの Tips（ゾーン・前兆の法則など）</summary>
+              ${[mc.modes.lagNote, mc.modes.kakenukeNote && `AT駆け抜け＝${mc.modes.kakenukeNote}`].filter(Boolean)
+                .map(t => `<p class="muted small">${esc(t)}</p>`).join('')}
+              ${mc.modes.tips.map(tp => `<h3>${esc(tp.title)}</h3><ul>${tp.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`).join('')}
+            </details>` : ''}
         </section>` : ''}
 
       ${countGroups.map(g => `
@@ -307,7 +317,13 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
     // 種類を選び、入力欄（例: 実ゲーム数・液晶右下）を入れて追加する。
     // 種類に count があれば、上のカウンターも自動で +1（履歴を消すと -1）
     const htype = id => hist?.types.find(t => t.id === id);
-    let selType = null, selResult = null;
+    let selType = null, selResult = null, selCard = '', selKake = false;
+    const modes = mc.modes; // モード判定のルール（ない台では判定しない）
+    // CZ失敗の終了画面カードを選ぶ欄。attr で、追加フォーム用か一覧の行用かを分ける
+    const cardSelect = (attr, val) => `<select class="hcard" ${attr}>
+      <option value="">終了画面（任意）</option>
+      ${modes.cards.map(c => `<option value="${esc(c.id)}"${c.id === val ? ' selected' : ''}>${esc(c.label)}：${esc(c.effect)}</option>`).join('')}
+    </select>`;
 
     function drawHistoryForm() {
       if (!hist) return;
@@ -317,13 +333,34 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
         ? `<span class="muted small">結果（あとでも選べます）</span>${t.results.map(r =>
             `<button class="chip" data-hres="${esc(r)}" aria-pressed="${r === selResult}">${esc(r)}</button>`).join('')}`
         : '';
+      // モード判定用: CZ失敗なら終了画面、ATになるなら駆け抜け
+      const oc = modes && t ? outcomeOf(t, { result: selResult }) : null;
+      $('#hextra').innerHTML = oc === 'fail' && modes.cards?.length ? cardSelect('id="hcardNew"', selCard)
+        : oc === 'at' ? `<button class="chip" id="hkakeNew" aria-pressed="${selKake}">AT駆け抜け</button><span class="muted small">ATが終わってからでも付けられます</span>`
+        : '';
     }
 
     function drawHistory() {
       if (!hist) return;
       const n = obs.history.length;
+      // モード判定（古い順に計算）
+      const tr = modes ? trackModes(modes, hist.types, obs.history) : null;
+      if (tr) {
+        const txt = modeText(modes, tr.now.set);
+        $('#hnow').innerHTML = `今のモード: <b>${esc(txt ?? '判定材料なし')}</b>${txt && tr.now.why.length ? `<small>（${esc(tr.now.why.join('・'))}）</small>` : ''}`;
+        $('#hnow').classList.toggle('known', !!txt);
+      }
       $('#hlist').innerHTML = n ? obs.history.slice().reverse().map((h, i) => {
         const t = htype(h.type);
+        const row = tr?.rows.find(r => r.id === h.id);
+        let mline = '';
+        if (row) {
+          const txt = modeText(modes, row.set);
+          mline = txt ? `<small class="hmode">この回: <b>${esc(txt)}</b>${row.why.length ? `（${esc(row.why.join('・'))}）` : ''}</small>`
+            : row.zoneMsg ? `<small class="hmode">${esc(row.zoneMsg)}</small>` : '';
+          if (row.outcome === 'fail' && modes.cards?.length) mline += cardSelect(`data-hcard="${esc(h.id)}"`, h.card);
+          if (row.outcome === 'at') mline += `<span><button class="chip sm" data-hkake="${esc(h.id)}" aria-pressed="${!!h.kake}">AT駆け抜け</button></span>`;
+        }
         const vals = hist.fields.filter(fl => h.fields?.[fl.id] !== '' && h.fields?.[fl.id] != null)
           .map(fl => `${esc(fl.label)} <b>${esc(h.fields[fl.id])}</b>${esc(fl.unit ?? '')}`).join('・');
         const res = h.result
@@ -331,7 +368,7 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
           : (t?.results ?? []).map(r => `<button class="chip sm" data-hset="${esc(h.id)}" data-hres="${esc(r)}">${esc(r)}</button>`).join('');
         return `<li>
           <span class="hno">#${n - i}</span>
-          <div class="hmain"><b>${esc(t?.label ?? h.type)}</b><small>${vals || '—'}</small></div>
+          <div class="hmain"><b>${esc(t?.label ?? h.type)}</b><small>${vals || '—'}</small>${mline}</div>
           <div class="hside">${res}<button class="link del" data-hdel="${esc(h.id)}">削除</button></div>
         </li>`;
       }).join('') : '<li class="muted small">まだ履歴がありません</li>';
@@ -340,11 +377,20 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
     if (hist) {
       view.addEventListener('click', e => {
         const tb = e.target.closest('[data-htype]');
-        if (tb) { selType = tb.dataset.htype === selType ? null : tb.dataset.htype; selResult = null; drawHistoryForm(); return; }
+        if (tb) { selType = tb.dataset.htype === selType ? null : tb.dataset.htype; selResult = null; selCard = ''; selKake = false; drawHistoryForm(); return; }
 
         // 追加フォームの結果ボタン
         const rb = e.target.closest('#hresults [data-hres]');
         if (rb) { selResult = rb.dataset.hres === selResult ? null : rb.dataset.hres; drawHistoryForm(); return; }
+        if (e.target.closest('#hkakeNew')) { selKake = !selKake; drawHistoryForm(); return; }
+
+        // 一覧の行で、AT駆け抜けを付け外し
+        const kb = e.target.closest('[data-hkake]');
+        if (kb) {
+          const h = obs.history.find(x => x.id === kb.dataset.hkake);
+          if (h) { h.kake = !h.kake; drawHistory(); update(h.kake ? 'AT駆け抜けを記録しました' : 'AT駆け抜けを外しました'); }
+          return;
+        }
 
         // 一覧の行で、あとから結果を付ける
         const sb = e.target.closest('[data-hset]');
@@ -382,13 +428,25 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
           const fields = Object.fromEntries(hist.fields.map(fl => [fl.id, $('#hf-' + fl.id).value.trim()]));
           // autoTracked = この履歴で初めてカウンターを「数えている」状態にした（消したときに元に戻すため）
           const autoTracked = !!t.count && !obs.tracked[t.count] && !(obs.counts[t.count] > 0);
-          obs.history.push({ id: Date.now().toString(36), type: t.id, fields, result: selResult, at: new Date().toISOString(), autoTracked });
+          const oc = modes ? outcomeOf(t, { result: selResult }) : null;
+          obs.history.push({ id: Date.now().toString(36), type: t.id, fields, result: selResult, at: new Date().toISOString(), autoTracked,
+            ...(oc === 'fail' && selCard ? { card: selCard } : {}), ...(oc === 'at' && selKake ? { kake: true } : {}) });
           if (t.count) { obs.counts[t.count] = (obs.counts[t.count] || 0) + 1; obs.tracked[t.count] = true; }
           hist.fields.forEach(fl => { $('#hf-' + fl.id).value = ''; });
-          selType = null; selResult = null;
+          selType = null; selResult = null; selCard = ''; selKake = false;
           drawHistoryForm(); drawHistory();
           update(t.count ? `履歴に追加しました（${byId[t.count]?.label ?? t.count} +1）` : '履歴に追加しました');
         }
+      }, { signal });
+      // 終了画面のカード（選ぶ欄は change で受け取る）
+      view.addEventListener('change', e => {
+        if (e.target.id === 'hcardNew') { selCard = e.target.value; return; }
+        const id = e.target.dataset?.hcard;
+        if (id == null) return;
+        const h = obs.history.find(x => x.id === id);
+        if (!h) return;
+        if (e.target.value) h.card = e.target.value; else delete h.card;
+        drawHistory(); update('終了画面を記録しました');
       }, { signal });
       drawHistoryForm(); drawHistory();
     }
