@@ -1,5 +1,10 @@
 {
   "machines": [
+    { "id": "disc-up-ultraremix", "name": "A-SLOT+ ディスクアップ ULTRAREMIX", "maker": "サミー", "updated": "2026-12-19" },
+    { "id": "alex-bright", "name": "アレックス ブライト", "maker": "ユニバーサルブロス", "updated": "2026-12-19" },
+    { "id": "l-umineko2", "name": "Lパチスロうみねこのなく頃に2", "maker": "オーイズミ", "updated": "2026-12-19" },
+    { "id": "l-thunder-v", "name": "スマスロ サンダーV", "maker": "エレコ", "updated": "2026-12-19" },
+    { "id": "l-isekai-quartet", "name": "A-SLOT+ 異世界かるてっと BT", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "l-biohazard-re3", "name": "スマスロ バイオハザードRE:3", "maker": "エンターライズ", "updated": "2026-12-19" },
     { "id": "l-super-rio-ace2", "name": "スマスロ スーパーリオエース2", "maker": "山佐ネクスト", "updated": "2026-12-19" },
     { "id": "l-jashin", "name": "L邪神ちゃんドロップキック", "maker": "サンスリー", "updated": "2026-12-19" },
