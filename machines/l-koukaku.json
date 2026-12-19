@@ -1,0 +1,96 @@
+{
+  "id": "l-koukaku",
+  "name": "スマスロ 攻殻機動隊",
+  "maker": "サミー",
+  "updated": "2026-12-19",
+  "gamesLabel": "通常時ゲーム数",
+  "gamesNote": "判別は通常時ゲーム数で計算（AT・CZ中を除く）",
+  "notes": [
+    "通常時のゲーム数（AT・CZ中を除く）を入力してください。",
+    "計算に入れているのは「AT初当たり」と示唆です。CZはATへの入口なので、二重に数えないよう「参考」に載せています。小役確率は全設定共通です。",
+    "AT終了後にタチコマS.A.M.（200G・400G）に当たったかどうか、通常時のCZ失敗時に視覚HACKが起きたかどうかを押してください。公表の当選率・保有率をそのまま使っています。",
+    "CZ終了画面の「素子」は「設定1・4・5・6濃厚かつ高設定示唆（強）」ですが、計算では設定2・3の否定だけを使っています。",
+    "終了画面の奇数・偶数は ×1.05、高設定の弱 最大×1.2／強 最大×2.0。エンディングの上パネルは何度も出るので小さめです（推定）。",
+    "照合: CZ・AT・機械割・示唆はなな徹とDMMぱちタウンで一致。パチセブンには機種ページが見つかりませんでした。"
+  ],
+  "history": {
+    "fields": [
+      { "id": "real", "label": "実ゲーム数", "unit": "G" }
+    ],
+    "types": [
+      { "id": "at", "label": "AT", "short": "AT", "count": "at" },
+      { "id": "cz", "label": "CZ", "short": "CZ", "results": ["成功", "失敗"] },
+      { "id": "tachikoma", "label": "タチコマS.A.M.", "short": "タチコマ" },
+      { "id": "tenjo", "label": "天井", "short": "天井" }
+    ]
+  },
+  "tipsTitle": "Tips（天井・示唆一覧）",
+  "tips": [
+    { "title": "天井",
+      "lines": [
+        "CZ天井: 550G＋α（設定変更時350G＋α）。モード別 A 550／B 450／C 250／D 150G＋α",
+        "AT天井: 999G（設定変更時699G）。恩恵はCZかAT",
+        "AT終了後は約50%で通常D（CZ天井150G）。白の境界失敗後はCZ天井400G＋α・タチコマS.A.M.濃厚"
+      ] },
+    { "title": "CZ終了画面",
+      "table": { "head": ["画面", "示唆"], "rows": [
+        ["青空", "デフォルト"], ["笑い男マーク", "復活期待度50%"], ["オペ子", "奇数示唆"], ["タチコマ", "偶数示唆"],
+        ["トグサ", "高設定示唆（弱）"], ["イシカワ", "高設定示唆（強）"], ["素子", "設定1・4・5・6＋高設定示唆（強）"],
+        ["公安9課", "設定2以上"], ["バカンス", "設定4以上"], ["全員集合", "設定6"]
+      ] } },
+    { "title": "AT終了画面",
+      "table": { "head": ["画面", "示唆"], "rows": [
+        ["トグサ", "奇数示唆"], ["バトー", "偶数示唆"], ["戦闘中素子", "高設定示唆（弱）"],
+        ["後姿素子／公安9課／電脳素子", "モードB以上／C以上／C以上でD期待"], ["アオイ（金枠）", "モードD＋設定4以上"], ["2nd GIG", "白の境界の権利"]
+      ] } }
+  ],
+  "sources": [
+    { "name": "なな徹（機種ページ）2026/10/06更新", "url": "https://nana-press.com/kaiseki/machine/1096/" },
+    { "name": "なな徹（設定差まとめ）2026/11/16更新", "url": "https://nana-press.com/kaiseki/machine/1096/34843/" },
+    { "name": "DMMぱちタウン（機種ページ）2026/12/18更新", "url": "https://p-town.dmm.com/machines/4931" }
+  ],
+  "items": [
+    { "id": "at", "group": "初当たり", "label": "AT初当たり", "denoms": [336.3, 332.0, 319.6, 298.7, 285.8, 278.0] },
+
+    { "id": "tachiHit", "group": "AT後のタチコマS.A.M.（200G・400G）", "type": "hint", "label": "当たった", "effect": "30.0／32.9／37.5／41.7／45.8／48.3%", "weights": [0.30, 0.329, 0.375, 0.417, 0.458, 0.483] },
+    { "id": "tachiMiss", "group": "AT後のタチコマS.A.M.（200G・400G）", "type": "hint", "label": "当たらなかった", "effect": "70.0／67.1／62.5／58.3／54.2／51.7%", "weights": [0.70, 0.671, 0.625, 0.583, 0.542, 0.517] },
+    { "id": "hackHit", "group": "CZ失敗時の視覚HACK", "type": "hint", "label": "起きた", "effect": "5.7／6.1／6.9／9.0／10.1／10.6%", "weights": [0.057, 0.061, 0.069, 0.09, 0.101, 0.106] },
+    { "id": "hackMiss", "group": "CZ失敗時の視覚HACK", "type": "hint", "label": "起きなかった", "effect": "94.3／93.9／93.1／91.0／89.9／89.4%", "weights": [0.943, 0.939, 0.931, 0.91, 0.899, 0.894] },
+
+    { "id": "czOdd", "group": "CZ終了画面", "type": "hint", "label": "オペ子", "effect": "奇数示唆 ×1.05", "soft": "odd-small" },
+    { "id": "czEven", "group": "CZ終了画面", "type": "hint", "label": "タチコマ", "effect": "偶数示唆 ×1.05", "soft": "even-small" },
+    { "id": "czWeak", "group": "CZ終了画面", "type": "hint", "label": "トグサ", "effect": "高設定示唆（弱）最大×1.2", "weights": [1, 1.04, 1.08, 1.12, 1.16, 1.2] },
+    { "id": "czStrong", "group": "CZ終了画面", "type": "hint", "label": "イシカワ", "effect": "高設定示唆（強）最大×2.0", "soft": "high-mid" },
+    { "id": "czMotoko", "group": "CZ終了画面", "type": "hint", "label": "素子", "effect": "設定1・4・5・6濃厚", "allow": [1, 0, 0, 1, 1, 1] },
+    { "id": "cz2", "group": "CZ終了画面", "type": "hint", "label": "公安9課", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "cz4", "group": "CZ終了画面", "type": "hint", "label": "バカンス", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "cz6", "group": "CZ終了画面", "type": "hint", "label": "全員集合", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "atOdd", "group": "AT終了画面", "type": "hint", "label": "トグサ", "effect": "奇数示唆 ×1.05", "soft": "odd-small" },
+    { "id": "atEven", "group": "AT終了画面", "type": "hint", "label": "バトー", "effect": "偶数示唆 ×1.05", "soft": "even-small" },
+    { "id": "atWeak", "group": "AT終了画面", "type": "hint", "label": "戦闘中素子", "effect": "高設定示唆（弱）最大×1.2", "weights": [1, 1.04, 1.08, 1.12, 1.16, 1.2] },
+    { "id": "atAoi", "group": "AT終了画面", "type": "hint", "label": "アオイ（金枠）", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+
+    { "id": "panelBlue", "group": "エンディングの上パネル", "type": "hint", "label": "青", "effect": "奇数示唆 ×1.03", "soft": "odd-tiny" },
+    { "id": "panelYellow", "group": "エンディングの上パネル", "type": "hint", "label": "黄", "effect": "偶数示唆 ×1.03", "soft": "even-tiny" },
+    { "id": "panelGreen", "group": "エンディングの上パネル", "type": "hint", "label": "緑", "effect": "奇数かつ高設定示唆", "weights": [1.03, 1.02, 1.0712, 1.06, 1.1124, 1.1] },
+    { "id": "panelRed", "group": "エンディングの上パネル", "type": "hint", "label": "赤", "effect": "偶数かつ高設定示唆", "weights": [1, 1.0506, 1.04, 1.0918, 1.08, 1.133] },
+    { "id": "panelPurple", "group": "エンディングの上パネル", "type": "hint", "label": "紫", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "panelRainbow", "group": "エンディングの上パネル", "type": "hint", "label": "虹", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "samSame", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "S.A.M.エピソード同じものが連続", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "pay246", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "246 OVER", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "pay456", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "456 OVER", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "pay666", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "666 OVER", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+    { "id": "tBronze", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "トロフィー銅", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "tSilver", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "トロフィー銀", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "tGold", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "トロフィー金", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "tKirin", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "トロフィーキリン柄", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "tRainbow", "group": "獲得枚数・トロフィーなど", "type": "hint", "label": "トロフィー虹", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] }
+  ],
+  "reference": [
+    { "label": "CZ", "values": ["1/238.0", "1/236.3", "1/231.7", "1/220.9", "1/214.0", "1/210.1"] },
+    { "label": "AOI後の裏上位AT当選率", "values": ["12.5%", "13.3%", "14.2%", "15.0%", "30.0%", "40.0%"] },
+    { "label": "機械割", "values": ["97.9%", "98.7%", "100.8%", "104.9%", "109.3%", "112.2%"] }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "l-paripi-koumei",
+  "name": "スマスロ パリピ孔明",
+  "maker": "山佐ネクスト",
+  "updated": "2026-12-19",
+  "gamesLabel": "通常時ゲーム数",
+  "gamesNote": "判別は通常時ゲーム数で計算（CZ・ボーナス・ST中を除く）",
+  "notes": [
+    "通常時のゲーム数（CZ・ボーナス・ST中を除く）を入力してください。",
+    "計算に入れているのは「ボーナス初当たり」と示唆です。CZはボーナスへの入口なので、二重に数えないよう「参考」に載せています。小役確率は全設定共通です。",
+    "終了画面・エンディングの出現率は公表されていないため、係数は推定です。終了画面（1回に1度）は 偶数の弱 ×1.05／強 ×1.2、高設定の弱 最大×1.2／強 最大×2.0。エンディング（何度も出る）は 偶数の弱 ×1.03／強 ×1.05、高設定の弱 最大×1.10／強 最大×1.15。",
+    "渋谷決戦ボーナス終了時のイイネ下3桁のうち、123・456・803 はサイトで割り当てが読み取りにくかったため入れていません。",
+    "ケロットトロフィーはDMMぱちタウンのみの記載です。",
+    "照合: ボーナス・CZ・機械割・終了画面の示唆はなな徹とDMMぱちタウンで一致。パチセブンには機種ページが見つかりませんでした。"
+  ],
+  "history": {
+    "fields": [
+      { "id": "real", "label": "実ゲーム数", "unit": "G" }
+    ],
+    "types": [
+      { "id": "bonus", "label": "ボーナス", "short": "ボーナス", "count": "bonus" },
+      { "id": "cz", "label": "CZ", "short": "CZ", "results": ["成功", "失敗"] },
+      { "id": "shibuya", "label": "渋谷決戦", "short": "渋谷" },
+      { "id": "ageage", "label": "アゲアゲタイム", "short": "アゲアゲ" },
+      { "id": "tenjo", "label": "天井", "short": "天井" }
+    ]
+  },
+  "tipsTitle": "Tips（天井・CZ当選率・示唆一覧）",
+  "tips": [
+    { "title": "天井",
+      "lines": [
+        "通常時1009G（設定変更時・ST駆け抜け後は428G）、または最大20周期でボーナスかCZ",
+        "設定変更時は約50%で無中生有ポイント50pt以上からスタート",
+        "150G以内のボーナス当選期待度: 41.4／42.5／45.6／48.1／51.2／53.9%"
+      ] },
+    { "title": "通常状態のレア役からのCZ当選率（高確中は全設定共通）",
+      "table": { "head": ["設定", "弱チェリー", "スイカ", "チャンス目"], "rows": [
+        ["1", "0.4%", "2.0%", "25.0%"], ["2", "0.8%", "2.4%", "26.2%"], ["3", "0.8%", "2.8%", "29.3%"],
+        ["4", "1.2%", "3.9%", "32.1%"], ["5", "1.2%", "5.1%", "35.5%"], ["6", "1.6%", "6.3%", "38.3%"]
+      ] } },
+    { "title": "ST・上位ST終了画面",
+      "table": { "head": ["画面", "示唆"], "rows": [
+        ["BBラウンジ／英子＆孔明（水色・黄色）", "デフォルト"],
+        ["KABE太人＆趙雲（趙雲の幻影）", "偶数示唆（弱）"],
+        ["孔明＆姜維（姜維の幻影）", "偶数示唆（強）"],
+        ["英子の部屋（夕方）", "高設定示唆（弱）"],
+        ["英子（星空・夜）", "高設定示唆（強）"],
+        ["小舟（英子＆赤兎馬カンフー）", "設定2以上"],
+        ["グータッチ（拳を合わせる）", "設定3以上"],
+        ["英子＆七海", "設定4以上"],
+        ["MC孔明", "設定5以上"],
+        ["孔明＆英子（着ぐるみ・カエル）", "設定6"]
+      ] } }
+  ],
+  "sources": [
+    { "name": "なな徹（機種ページ）2026/10/12更新", "url": "https://nana-press.com/kaiseki/machine/1222/" },
+    { "name": "なな徹（スペック）2026/10/12更新", "url": "https://nana-press.com/kaiseki/machine/1222/37791/" },
+    { "name": "なな徹（設定判別）2026/11/09更新", "url": "https://nana-press.com/kaiseki/machine/1222/39291/" },
+    { "name": "なな徹（終了画面）2026/12/10更新", "url": "https://nana-press.com/kaiseki/machine/1222/39304/" },
+    { "name": "DMMぱちタウン（機種ページ）2026/12/11更新", "url": "https://p-town.dmm.com/machines/5057" }
+  ],
+  "items": [
+    { "id": "bonus", "group": "初当たり", "label": "ボーナス初当たり", "denoms": [309.9, 299.6, 280.0, 262.0, 243.9, 228.8] },
+
+    { "id": "endEvenWeak", "group": "ST・上位ST終了画面", "type": "hint", "label": "趙雲の幻影", "effect": "偶数示唆（弱）×1.05", "soft": "even-small" },
+    { "id": "endEvenStrong", "group": "ST・上位ST終了画面", "type": "hint", "label": "姜維の幻影", "effect": "偶数示唆（強）×1.2", "weights": [1, 1.2, 1, 1.2, 1, 1.2] },
+    { "id": "endHighWeak", "group": "ST・上位ST終了画面", "type": "hint", "label": "英子の部屋", "effect": "高設定示唆（弱）最大×1.2", "weights": [1, 1.04, 1.08, 1.12, 1.16, 1.2] },
+    { "id": "endHighStrong", "group": "ST・上位ST終了画面", "type": "hint", "label": "英子（星空）", "effect": "高設定示唆（強）最大×2.0", "soft": "high-mid" },
+    { "id": "end2", "group": "ST・上位ST終了画面", "type": "hint", "label": "小舟", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "end3", "group": "ST・上位ST終了画面", "type": "hint", "label": "グータッチ", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "end4", "group": "ST・上位ST終了画面", "type": "hint", "label": "英子＆七海", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "end5", "group": "ST・上位ST終了画面", "type": "hint", "label": "MC孔明", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "end6", "group": "ST・上位ST終了画面", "type": "hint", "label": "着ぐるみ", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "edEvenWeak", "group": "エンディング（レア役時）", "type": "hint", "label": "孔明＆英子", "effect": "偶数示唆（弱）×1.03", "soft": "even-tiny" },
+    { "id": "edEvenStrong", "group": "エンディング（レア役時）", "type": "hint", "label": "孔明＆姜維", "effect": "偶数示唆（強）×1.05", "soft": "even-small" },
+    { "id": "edHighWeak", "group": "エンディング（レア役時）", "type": "hint", "label": "英子の部屋", "effect": "高設定示唆（弱）最大×1.10", "soft": "high-tiny" },
+    { "id": "edHighStrong", "group": "エンディング（レア役時）", "type": "hint", "label": "英子（星空）", "effect": "高設定示唆（強）最大×1.15", "soft": "high-small" },
+    { "id": "edMini2", "group": "エンディング（レア役時）", "type": "hint", "label": "ミニキャラ2人", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "edMini3", "group": "エンディング（レア役時）", "type": "hint", "label": "ミニキャラ3人", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "edMini4", "group": "エンディング（レア役時）", "type": "hint", "label": "ミニキャラ4人", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "edMini5", "group": "エンディング（レア役時）", "type": "hint", "label": "ミニキャラ5人", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "edGold", "group": "エンディング（レア役時）", "type": "hint", "label": "金の孔明", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "iine246", "group": "イイネ下3桁（渋谷決戦後）", "type": "hint", "label": "246", "effect": "偶数設定濃厚", "allow": [0, 1, 0, 1, 0, 1] },
+    { "id": "iine222", "group": "イイネ下3桁（渋谷決戦後）", "type": "hint", "label": "222", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "iine333", "group": "イイネ下3桁（渋谷決戦後）", "type": "hint", "label": "333", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "iine444", "group": "イイネ下3桁（渋谷決戦後）", "type": "hint", "label": "444", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "iine555", "group": "イイネ下3桁（渋谷決戦後）", "type": "hint", "label": "555", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "iine666", "group": "イイネ下3桁（渋谷決戦後）", "type": "hint", "label": "666", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+
+    { "id": "pay222", "group": "獲得枚数・トロフィー", "type": "hint", "label": "222 OVER", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "pay456", "group": "獲得枚数・トロフィー", "type": "hint", "label": "456 OVER", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "pay555", "group": "獲得枚数・トロフィー", "type": "hint", "label": "555・803 OVER", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "pay666", "group": "獲得枚数・トロフィー", "type": "hint", "label": "666 OVER", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] },
+    { "id": "tBronze", "group": "獲得枚数・トロフィー", "type": "hint", "label": "トロフィー銅", "effect": "設定2以上濃厚", "allow": [0, 1, 1, 1, 1, 1] },
+    { "id": "tSilver", "group": "獲得枚数・トロフィー", "type": "hint", "label": "トロフィー銀", "effect": "設定3以上濃厚", "allow": [0, 0, 1, 1, 1, 1] },
+    { "id": "tGold", "group": "獲得枚数・トロフィー", "type": "hint", "label": "トロフィー金", "effect": "設定4以上濃厚", "allow": [0, 0, 0, 1, 1, 1] },
+    { "id": "tKerot", "group": "獲得枚数・トロフィー", "type": "hint", "label": "トロフィーケロット柄", "effect": "設定5以上濃厚", "allow": [0, 0, 0, 0, 1, 1] },
+    { "id": "tRainbow", "group": "獲得枚数・トロフィー", "type": "hint", "label": "トロフィー虹", "effect": "設定6濃厚", "allow": [0, 0, 0, 0, 0, 1] }
+  ],
+  "reference": [
+    { "label": "CZ合成", "values": ["1/213.6", "1/207.3", "1/199.2", "1/188.8", "1/179.4", "1/171.7"] },
+    { "label": "機械割", "values": ["97.6%", "98.9%", "101.4%", "104.5%", "109.0%", "113.6%"] }
+  ]
+}

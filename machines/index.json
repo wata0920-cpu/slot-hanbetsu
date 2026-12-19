@@ -1,5 +1,10 @@
 {
   "machines": [
+    { "id": "l-koukaku", "name": "スマスロ 攻殻機動隊", "maker": "サミー", "updated": "2026-12-19" },
+    { "id": "l-sengoku-collection6", "name": "スマスロ 戦国コレクション6", "maker": "コナミアミューズメント", "updated": "2026-12-19" },
+    { "id": "l-world-dai-star", "name": "スロット ワールドダイスター", "maker": "パオン・ディーピー", "updated": "2026-12-19" },
+    { "id": "l-takoslot", "name": "スマスロ タコスロ", "maker": "ユニバーサルブロス", "updated": "2026-12-19" },
+    { "id": "l-paripi-koumei", "name": "スマスロ パリピ孔明", "maker": "山佐ネクスト", "updated": "2026-12-19" },
     { "id": "mister-juggler", "name": "ミスタージャグラー", "maker": "北電子", "updated": "2026-12-19" },
     { "id": "ultra-miracle-juggler", "name": "ウルトラミラクルジャグラー", "maker": "北電子", "updated": "2026-12-19" },
     { "id": "my-juggler-6", "name": "マイジャグラーⅥ", "maker": "北電子", "updated": "2026-12-19" },
