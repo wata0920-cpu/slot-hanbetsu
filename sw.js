@@ -3,7 +3,7 @@
 // 電波がないときはそこから表示することで、オフラインでも使えるようにする。
 
 // アプリの部品を変えたときは、この番号を上げると古い保存分が入れ替わる
-const CACHE = 'hanbetsu-v3';
+const CACHE = 'hanbetsu-v4';
 
 // 最初に必ず保存しておくファイル
 const SHELL = [
@@ -12,6 +12,8 @@ const SHELL = [
   'css/style.css',
   'js/app.js',
   'js/bayes.js',
+  'js/cloud.js',
+  'js/firebase-config.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -19,11 +21,18 @@ const SHELL = [
   'machines/index.json'
 ];
 
+// Firebase の部品（Google の CDN から読み込む）。オフラインでもログイン状態や記録を扱えるよう保存しておく
+// ※ js/cloud.js の版の番号と合わせる
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/';
+const FIREBASE_FILES = ['firebase-app.js', 'firebase-auth.js', 'firebase-firestore.js']
+  .map(f => `${FIREBASE_SDK}13.4.0/${f}`);
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // cache: 'reload' = ブラウザの一時保存を使わず、必ず最新のファイルを取りに行く
     await cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })));
+    await cache.addAll(FIREBASE_FILES).catch(() => {}); // 失敗しても判別は使えるので止めない
     await cacheAllMachines(cache, await cache.match('machines/index.json'));
     await self.skipWaiting();
   })());
@@ -53,7 +62,15 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin) return; // 外部サイトへの通信は触らない
+  if (req.method !== 'GET') return;
+
+  // Firebase の部品は版ごとに中身が変わらないので、保存分があればそれを使う
+  if (req.url.startsWith(FIREBASE_SDK)) {
+    e.respondWith(caches.open(CACHE).then(async cache =>
+      (await cache.match(req)) ?? fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; })));
+    return;
+  }
+  if (url.origin !== location.origin) return; // それ以外の外部への通信（ログイン・記録の送信など）は触らない
 
   // 機種データ（machines/）はネット優先: 新しい台をすぐ反映したいので。
   // ただしホールで電波が弱いと待たされるため、3秒で諦めて保存分を出す

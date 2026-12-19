@@ -111,6 +111,47 @@ th small { display: block; font-weight: 400; color: var(--muted); }
 .dock b { font-size: 14px; font-weight: 600; }
 .dock .top b, .dock .top span { color: var(--accent); }
 
+/* ── ボタンの共通形 ── */
+.primary {
+  border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600;
+  min-height: 44px; padding: 0 16px; cursor: pointer;
+}
+.primary.sm { min-height: 36px; font-size: 13px; padding: 0 12px; }
+.primary.armed { background: var(--ink); color: var(--bg); }
+.link { background: none; border: 0; color: var(--accent); padding: 6px 0; cursor: pointer; font-size: 13px; }
+
+/* ── ログイン状態 ── */
+.account {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; justify-content: space-between;
+  background: var(--card); border-radius: 12px; padding: 10px 14px; margin: 12px 0; font-size: 13px;
+}
+.account .who { flex: 1 1 100%; }
+.account:empty { display: none; }
+
+/* ── 記録して保存 ── */
+.save { background: var(--card); border-radius: 12px; padding: 12px 14px; margin: 0 0 18px; }
+.save h2 { margin-left: 0; }
+.fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
+.fields label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+.fields .hall { grid-column: 1 / -1; }
+.fields input {
+  width: 100%; font-size: 16px; padding: 8px 10px; border: 0; border-radius: 8px;
+  background: var(--soft); min-height: 40px;
+}
+.save .primary { width: 100%; }
+.save p { margin: 8px 0 0; }
+
+/* ── 記録一覧 ── */
+.records { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.records li { background: var(--card); border-radius: 12px; padding: 10px 14px; display: grid; gap: 4px; }
+.rtop { display: flex; justify-content: space-between; gap: 8px; }
+.rtop span, .rsub { font-size: 12px; color: var(--muted); }
+.rbar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); text-align: center; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rbar b { display: block; font-size: 13px; color: var(--ink); font-weight: 600; }
+.rbar .top, .rbar .top b { color: var(--accent); }
+.del { justify-self: end; color: var(--muted); font-size: 12px; }
+.del.armed { color: var(--accent); font-weight: 600; }
+
 /* 画面上部に一瞬出るお知らせ（トースト） */
 .toast {
   position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; z-index: 10;

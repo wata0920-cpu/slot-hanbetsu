@@ -1,5 +1,6 @@
 // 画面の表示と操作をまとめたファイル
-// URL の「#」以降で画面を切り替える（# なし = トップ、#m-機種id = その台の判別画面）
+// URL の「#」以降で画面を切り替える
+//   # なし = トップ、#m-機種id = その台の判別画面、#records = 記録一覧
 import { estimate, itemProbs, trials } from './bayes.js';
 
 {
@@ -31,6 +32,61 @@ import { estimate, itemProbs, trials } from './bayes.js';
     return r.json();
   }
 
+  // 今日の日付（端末の時刻で YYYY-MM-DD）
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  // ───────── クラウド機能（ログイン・記録）─────────
+  // 別ファイル（cloud.js）を後から読み込む。読み込めなくても判別そのものは使える
+  let cloud = null, cloudFailed = false;
+  const cloudReady = import('./cloud.js')
+    .then(async m => {
+      await m.ready;
+      cloud = m;
+      m.onUser(() => (location.hash === '#records' ? route() : refreshCloudUI()));
+      refreshCloudUI();
+      return m;
+    })
+    .catch(e => { console.warn(e); cloudFailed = true; refreshCloudUI(); return null; });
+
+  // ログイン状態の表示（トップと記録一覧の上部）
+  function drawAccount() {
+    const el = document.getElementById('account');
+    if (!el) return;
+    const u = cloud?.currentUser();
+    el.innerHTML = !cloud
+      ? `<span class="muted">${cloudFailed ? '記録機能を読み込めませんでした（電波を確認してください）' : '記録機能を読み込み中…'}</span>`
+      : u
+        ? `<span class="who">ログイン中：${esc(u.displayName || u.email)}</span>
+           ${location.hash === '#records' ? '' : '<a href="#records">記録を見る</a>'}
+           <button class="link" data-act="logout">ログアウト</button>`
+        : `<span class="muted">記録の保存にはログインが必要です</span>
+           <button class="primary sm" data-act="login">Google でログイン</button>`;
+  }
+
+  // 判別画面の「記録して保存」の下の説明
+  function drawSaveHint() {
+    const el = document.getElementById('saveMsg');
+    if (!el) return;
+    el.textContent = !cloud
+      ? (cloudFailed ? '記録機能を読み込めませんでした。電波のある所で一度開き直してください。' : '記録機能を読み込み中…')
+      : cloud.currentUser()
+        ? '保存すると、この台のカウントはリセットされます。'
+        : 'ボタンを押すと Google のログイン画面が開きます。ログイン後にもう一度押してください。';
+  }
+
+  function refreshCloudUI() { drawAccount(); drawSaveHint(); }
+
+  // ログイン・ログアウトのボタン（どの画面でも使えるよう、ページ全体で受け取る）
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b || !cloud) return;
+    if (b.dataset.act === 'login') cloud.login().catch(err => toast(`ログインできませんでした（${err.code ?? err.message}）`, true, 3000));
+    if (b.dataset.act === 'logout') cloud.logout().then(() => toast('ログアウトしました'));
+  });
+
   let list = null; // 機種一覧（machines/index.json）
 
   async function route() {
@@ -41,7 +97,8 @@ import { estimate, itemProbs, trials } from './bayes.js';
         const meta = list.machines.find(m => m.id === h.slice(2));
         if (!meta) showTop('その台は見つかりませんでした。');
         else showMachine(await getJSON(`machines/${meta.id}.json`));
-      } else showTop();
+      } else if (h === 'records') showRecords();
+      else showTop();
     } catch (e) {
       view.innerHTML = `<p class="err">${esc(e.message)}</p><p><a href="#">トップへ戻る</a></p>`;
     }
@@ -59,7 +116,9 @@ import { estimate, itemProbs, trials } from './bayes.js';
       </header>
       ${msg ? `<p class="err">${esc(msg)}</p>` : ''}
       <input id="q" type="search" placeholder="機種名で絞り込む" aria-label="機種名で絞り込む">
-      <ul class="machines" id="machines"></ul>`;
+      <ul class="machines" id="machines"></ul>
+      <div class="account" id="account"></div>`;
+    drawAccount();
     const ul = document.getElementById('machines');
     const draw = q => {
       const hit = list.machines.filter(m => m.name.includes(q));
@@ -117,6 +176,17 @@ import { estimate, itemProbs, trials } from './bayes.js';
         <h2>設定ごとの可能性</h2>
         <div id="bars"></div>
         <p id="rmsg" class="muted"></p>
+      </section>
+
+      <section class="save">
+        <h2>記録</h2>
+        <div class="fields">
+          <label class="hall">ホール<input id="hall" autocomplete="off" placeholder="例：駅前店" value="${esc(obs.hall ?? store.get('hanbetsu:hall') ?? '')}"></label>
+          <label>台番号<input id="unit" inputmode="numeric" autocomplete="off" placeholder="例：123" value="${esc(obs.unit ?? '')}"></label>
+          <label>日付<input id="date" type="date" value="${esc(obs.date ?? today())}"></label>
+        </div>
+        <button id="save" class="primary">記録して保存</button>
+        <p class="muted small" id="saveMsg"></p>
       </section>
 
       <details class="spec">
@@ -213,7 +283,113 @@ import { estimate, itemProbs, trials } from './bayes.js';
       update('リセットしました');
     });
 
+    // ホール名・台番号・日付は、入力するたびに途中経過として保存しておく
+    for (const id of ['hall', 'unit', 'date']) {
+      $('#' + id).addEventListener('input', e => { obs[id] = e.target.value; store.set(key, obs); });
+    }
+
+    // 「記録して保存」も押し間違い防止のため2回押し。保存が確定したらカウントをリセットする
+    const save = $('#save');
+    let saveArmed = null;
+    const disarmSave = () => {
+      clearTimeout(saveArmed); saveArmed = null;
+      save.textContent = '記録して保存'; save.classList.remove('armed');
+    };
+    save.addEventListener('click', () => {
+      if (!cloud) return toast(cloudFailed ? '記録機能を読み込めませんでした' : '記録機能を読み込み中です', true);
+      if (!cloud.currentUser()) {
+        cloud.login().catch(err => toast(`ログインできませんでした（${err.code ?? err.message}）`, true, 3000));
+        return;
+      }
+      const hasData = obs.games > 0 || Object.values(obs.counts).some(v => v > 0);
+      if (!hasData) return toast('まだ何も入力されていません', true);
+      if (!saveArmed) {
+        save.textContent = 'もう一度押すと保存してリセット';
+        save.classList.add('armed');
+        saveArmed = setTimeout(disarmSave, 3000);
+        return;
+      }
+      disarmSave();
+
+      const r = estimate(mc.items, obs);
+      const pct = r.pct.map(p => Math.round(p * 10) / 10);
+      const hall = $('#hall').value.trim();
+      try {
+        const { synced } = cloud.saveRecord({
+          machineId: mc.id,
+          machineName: mc.name,
+          dataUpdated: mc.updated,          // どの版の設定差で判別したか
+          hall,
+          unit: $('#unit').value.trim(),
+          date: $('#date').value || today(),
+          games: obs.games || 0,
+          counts: { ...obs.counts },
+          result: { pct, best: pct.indexOf(Math.max(...pct)) + 1 },
+          clientAt: new Date().toISOString() // 保存した時刻（並べ替えに使う）
+        });
+        // クラウドに届かなかったとき（ルール未設定など）だけ知らせる
+        synced.catch(err => toast(`クラウドへの送信に失敗しました（${err.code ?? err.message}）`, true, 4000));
+      } catch (e) {
+        return toast(`保存できませんでした（${e.message}）`, true, 3000);
+      }
+
+      // 保存が確定したので、この台のカウントをリセット（ホール名は次回のために覚えておく）
+      store.set('hanbetsu:hall', hall);
+      obs.games = 0; obs.counts = {};
+      delete obs.unit; delete obs.date; delete obs.hall;
+      $('#games').value = ''; $('#unit').value = ''; $('#date').value = today();
+      update();
+      toast(navigator.onLine ? '記録を保存しました' : '端末に保存しました（電波が戻ると自動で送信します）', false, 2500);
+    });
+
     update();
+    drawSaveHint();
+  }
+
+  // ───────── 記録一覧 ─────────
+  async function showRecords() {
+    const signal = newScreen();
+    document.title = '記録｜設定判別';
+    view.innerHTML = `
+      <a class="back" href="#">← 台を選ぶ</a>
+      <h1>記録</h1>
+      <div class="account" id="account"></div>
+      <div id="recs"><p class="muted">読み込み中…</p></div>`;
+    drawAccount();
+    await cloudReady;
+    if (signal.aborted) return; // 読み込み中に別の画面へ移った
+    const box = document.getElementById('recs');
+    if (!cloud) { box.innerHTML = '<p class="err">記録機能を読み込めませんでした。</p>'; return; }
+    if (!cloud.currentUser()) { box.innerHTML = '<p class="muted">ログインすると記録が表示されます。</p>'; return; }
+
+    let recs;
+    try { recs = await cloud.listRecords(); }
+    catch (e) { box.innerHTML = `<p class="err">記録を読み込めませんでした（${esc(e.code ?? e.message)}）</p>`; return; }
+    if (signal.aborted) return;
+
+    box.innerHTML = recs.length ? `<ul class="records">${recs.map(r => `
+      <li>
+        <div class="rtop"><b>${esc(r.machineName)}</b><span>${esc(r.date)}</span></div>
+        <div class="rsub">${esc(r.hall || 'ホール未入力')}${r.unit ? `・${esc(r.unit)}番台` : ''}・${esc(r.games)}G${
+          r.pending ? '<span class="warn">未送信</span>' : ''}</div>
+        <div class="rbar">${(r.result?.pct ?? []).map((p, s) => `
+          <span class="${s + 1 === r.result.best ? 'top' : ''}">${s + 1}<b>${esc(p)}</b></span>`).join('')}</div>
+        <button class="link del" data-del="${esc(r.id)}">削除</button>
+      </li>`).join('')}</ul>` : '<p class="muted">まだ記録がありません。</p>';
+
+    // 削除は2回押し
+    view.addEventListener('click', e => {
+      const b = e.target.closest('[data-del]');
+      if (!b) return;
+      if (!b.classList.contains('armed')) {
+        b.classList.add('armed'); b.textContent = 'もう一度押すと削除';
+        setTimeout(() => { b.classList.remove('armed'); b.textContent = '削除'; }, 3000);
+        return;
+      }
+      cloud.deleteRecord(b.dataset.del).catch(err => toast(`削除に失敗しました（${err.code ?? err.message}）`, true, 3000));
+      b.closest('li').remove();
+      toast('削除しました');
+    }, { signal });
   }
 
   // 画面上部にすっと出て、すぐ消える小さなお知らせ（トースト）
@@ -223,12 +399,12 @@ import { estimate, itemProbs, trials } from './bayes.js';
   toastEl.setAttribute('role', 'status'); // 読み上げ機能にも伝わるように
   document.body.append(toastEl);
   let toastTimer = null;
-  function toast(text, isError = false) {
+  function toast(text, isError = false, ms = 1200) {
     toastEl.textContent = text;
     toastEl.classList.toggle('error', isError);
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1200);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
   }
 
   // オフライン対応: Service Worker（sw.js）を登録する。使えない環境では何もしない
