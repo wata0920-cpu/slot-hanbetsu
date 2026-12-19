@@ -22,9 +22,9 @@
     "types": [
       { "id": "rem", "label": "レミニセンス", "count": "rem", "results": ["成功", "失敗"], "zone": true, "outcome": { "成功": "at", "失敗": "fail" } },
       { "id": "rize", "label": "大喰いの利世", "count": "rize", "results": ["成功", "失敗"], "zone": true, "outcome": { "成功": "at", "失敗": "fail" } },
-      { "id": "epi", "label": "エピソードボーナス", "count": "epi", "zone": true, "outcome": "at" },
-      { "id": "direct", "label": "AT直撃（リプレイ）", "count": "direct", "outcome": "at" },
-      { "id": "at", "label": "AT（天井など）", "outcome": "at" }
+      { "id": "epi", "label": "エピソードボーナス", "short": "エピボ", "count": "epi", "zone": true, "outcome": "at" },
+      { "id": "direct", "label": "AT直撃（リプレイ）", "short": "AT直撃", "count": "direct", "outcome": "at" },
+      { "id": "at", "label": "AT（天井など）", "short": "AT（天井等）", "outcome": "at" }
     ]
   },
   "modes": {

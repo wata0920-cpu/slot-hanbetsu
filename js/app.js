@@ -207,7 +207,7 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
           <h2>当たり履歴</h2>
           ${mc.modes ? '<p class="hnow" id="hnow"></p>' : ''}
           <div class="hform">
-            <div class="chips" id="htypes">${hist.types.map(t => `<button class="chip" data-htype="${esc(t.id)}">${esc(t.label)}</button>`).join('')}</div>
+            <div class="chips" id="htypes">${hist.types.map(t => `<button class="chip" data-htype="${esc(t.id)}" title="${esc(t.label)}">${esc(t.short ?? t.label)}</button>`).join('')}</div>
             <div class="hfields">${hist.fields.map(fl => `
               <label>${esc(fl.label)}<input id="hf-${esc(fl.id)}" inputmode="numeric" autocomplete="off" placeholder="${esc(fl.unit ?? '')}"></label>`).join('')}
             </div>
