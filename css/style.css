@@ -111,4 +111,20 @@ th small { display: block; font-weight: 400; color: var(--muted); }
 .dock b { font-size: 14px; font-weight: 600; }
 .dock .top b, .dock .top span { color: var(--accent); }
 
-@media (prefers-reduced-motion: reduce) { .plus:active, .minus:active { transform: none; } }
+/* 画面上部に一瞬出るお知らせ（トースト） */
+.toast {
+  position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; z-index: 10;
+  transform: translate(-50%, -150%); opacity: 0; pointer-events: none;
+  background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 600;
+  padding: 7px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgb(0 0 0 / .18);
+  transition: transform .25s ease, opacity .25s ease;
+}
+.toast::before { content: "✓ "; }
+.toast.error { background: var(--accent); color: #fff; }
+.toast.error::before { content: "! "; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plus:active, .minus:active { transform: none; }
+  .toast { transition: opacity .2s; transform: translate(-50%, 0); }
+}

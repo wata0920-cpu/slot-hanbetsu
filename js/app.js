@@ -152,8 +152,9 @@ import { estimate, itemProbs, trials } from './bayes.js';
 
     const $ = s => view.querySelector(s);
 
-    // 数字や％を表示し直す（入力のたびに呼ぶ）
-    function update() {
+    // 数字や％を表示し直して保存する（入力のたびに呼ぶ）
+    // msg を渡したとき（＝自分で数値を変えたとき）だけ、画面上部に一瞬お知らせを出す
+    function update(msg) {
       for (const it of mc.items) {
         const k = obs.counts[it.id] || 0, n = trials(it, obs);
         view.querySelector(`[data-count="${it.id}"]`).textContent = k;
@@ -175,7 +176,9 @@ import { estimate, itemProbs, trials } from './bayes.js';
         : r.skipped.length
           ? `回数が分母を超えている項目は計算から外しています：${r.skipped.map(i => i.label).join('、')}`
           : `${r.used.length} 項目から計算しています。ゲーム数が少ないうちは結果がぶれやすいです。`;
-      if (!store.set(key, obs) && store.ok) $('#saved').textContent = '保存に失敗しました（端末の空き容量や設定を確認してください）';
+      const saved = store.set(key, obs);
+      if (!saved && store.ok) $('#saved').textContent = '保存に失敗しました（端末の空き容量や設定を確認してください）';
+      if (msg) toast(saved ? msg : '保存できませんでした', !saved);
     }
 
     // ＋／－ボタン（まとめて1か所で受け取る）
@@ -185,12 +188,12 @@ import { estimate, itemProbs, trials } from './bayes.js';
       const id = b.closest('.counter').dataset.id;
       obs.counts[id] = Math.max(0, (obs.counts[id] || 0) + Number(b.dataset.d));
       if (b.dataset.d === '1') navigator.vibrate?.(15); // 押したことが手に伝わるよう軽く振動（対応端末のみ）
-      update();
+      update('保存しました');
     }, { signal });
 
     $('#games').addEventListener('input', e => {
       obs.games = Math.max(0, Math.floor(Number(e.target.value) || 0));
-      update();
+      update('保存しました');
     });
 
     // リセットは押し間違い防止のため2回押し
@@ -207,10 +210,25 @@ import { estimate, itemProbs, trials } from './bayes.js';
       obs.games = 0; obs.counts = {};
       $('#games').value = '';
       reset.textContent = 'カウントをリセット'; reset.classList.remove('armed');
-      update();
+      update('リセットしました');
     });
 
     update();
+  }
+
+  // 画面上部にすっと出て、すぐ消える小さなお知らせ（トースト）
+  // 続けて押したときは、出たまま表示時間だけ延ばす
+  const toastEl = document.createElement('div');
+  toastEl.className = 'toast';
+  toastEl.setAttribute('role', 'status'); // 読み上げ機能にも伝わるように
+  document.body.append(toastEl);
+  let toastTimer = null;
+  function toast(text, isError = false) {
+    toastEl.textContent = text;
+    toastEl.classList.toggle('error', isError);
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1200);
   }
 
   // オフライン対応: Service Worker（sw.js）を登録する。使えない環境では何もしない
