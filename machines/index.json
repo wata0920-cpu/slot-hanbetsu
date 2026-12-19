@@ -1,5 +1,6 @@
 {
   "machines": [
+    { "id": "l-magireco", "name": "スマスロ マギアレコード 魔法少女まどか☆マギカ外伝", "maker": "ミズホ", "updated": "2026-12-19" },
     { "id": "l-tokyo-ghoul", "name": "L 東京喰種", "maker": "スパイキー", "updated": "2026-12-19" },
     { "id": "sample", "name": "サンプル機（仮データ）", "maker": "動作確認用", "updated": "2026-12-19" }
   ]

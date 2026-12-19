@@ -166,6 +166,8 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
       : it.per === 'at' ? 'AT中ゲーム数あたり'
       : '';
     // 注意書きに載せる項目（注記 note がある項目。同じ注記が何度も出ないよう、注記のある項目だけ）
+    // Tips: モード判定のある台は modes.tips、ない台（ポイント管理など）は tips に書く
+    const tips = mc.tips ?? mc.modes?.tips ?? [];
     const warned = mc.items.filter(i => i.note);
 
     // カウンター1行分（−／回数／＋）
@@ -280,17 +282,17 @@ import { trackModes, modeText, outcomeOf } from './modes.js';
           </table></div>` : ''}
       </details>
 
-      ${mc.modes?.tips?.length ? `
+      ${tips.length ? `
         <details class="spec tips">
-          <summary>モードの Tips（ゾーン表・終了画面・アイキャッチなど）</summary>
-          ${mc.modes.tips.map(tp => `
+          <summary>${esc(mc.tipsTitle ?? 'モードの Tips（ゾーン表・終了画面・アイキャッチなど）')}</summary>
+          ${tips.map(tp => `
             <h3>${esc(tp.title)}</h3>
-            ${tp.table ? `<div class="scroll"><table class="tiptable ${tp.table.head.length > 3 ? 'grid' : 'text'}">
+            ${tp.table ? `<div class="scroll"><table class="tiptable ${tp.table.rows.every(r => r.slice(1).every(c => String(c).length <= 4)) ? 'grid' : 'text'}">
               <thead><tr>${tp.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
               <tbody>${tp.table.rows.map(r => `<tr><th>${esc(r[0])}</th>${r.slice(1).map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
             </table></div>` : ''}
             ${tp.lines?.length ? `<ul>${tp.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}`).join('')}
-          ${[mc.modes.lagNote, mc.modes.kakenukeNote && `AT駆け抜け＝${mc.modes.kakenukeNote}`].filter(Boolean)
+          ${[mc.modes?.lagNote, mc.modes?.kakenukeNote && `AT駆け抜け＝${mc.modes.kakenukeNote}`].filter(Boolean)
             .map(t => `<p class="muted small">${esc(t)}</p>`).join('')}
         </details>` : ''}
 

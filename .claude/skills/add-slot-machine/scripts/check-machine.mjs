@@ -114,16 +114,19 @@ if (M) {
   lenN(M.noDrop, 'modes.noDrop');
   if (M.kakenuke) lenN(M.kakenuke, 'modes.kakenuke');
   for (const c of M.cards ?? []) { if (!c.id || !c.label) err('modes.cards の各カードに id と label が必要です'); lenN(c.allow, `modes.cards "${c.label}" の allow`); }
-  for (const tp of M.tips ?? []) {
-    if (!tp.title) err('modes.tips に title のないものがあります');
-    if (tp.table) {
-      const w = tp.table.head?.length;
-      if (!w) err(`Tips「${tp.title}」: table.head がありません`);
-      tp.table.rows?.forEach((r, i) => { if (r.length !== w) err(`Tips「${tp.title}」: ${i + 1}行目の列数（${r.length}）が見出し（${w}）と違います`); });
-    }
-    if (!tp.table && !tp.lines?.length) warn(`Tips「${tp.title}」に中身がありません`);
-  }
+  if (M.tips && mc.tips) warn('tips が modes.tips と tips の両方にあります。表示されるのは tips だけです');
   if (!(hist?.types ?? []).some(t => t.zone)) warn('history.types に zone: true の種類がないので、ゾーンからのモード判定は働きません');
+}
+
+// Tips（モード判定のある台は modes.tips、ない台は tips）
+for (const tp of mc.tips ?? M?.tips ?? []) {
+  if (!tp.title) err('Tips に title のないものがあります');
+  if (tp.table) {
+    const w = tp.table.head?.length;
+    if (!w) err(`Tips「${tp.title}」: table.head がありません`);
+    tp.table.rows?.forEach((r, i) => { if (r.length !== w) err(`Tips「${tp.title}」: ${i + 1}行目の列数（${r.length}）が見出し（${w}）と違います`); });
+  }
+  if (!tp.table && !tp.lines?.length) warn(`Tips「${tp.title}」に中身がありません`);
 }
 
 // sw.js のキャッシュ番号を上げ忘れていないか（git が使えるときだけ）
