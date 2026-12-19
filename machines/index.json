@@ -1,5 +1,9 @@
 {
   "machines": [
+    { "id": "l-mahoako", "name": "L魔法少女にあこがれて", "maker": "ニューギン", "updated": "2026-12-19" },
+    { "id": "l-kanokari", "name": "Lパチスロ 彼女、お借りします", "maker": "SANKYO", "updated": "2026-12-19" },
+    { "id": "l-aobuta", "name": "L青春ブタ野郎はバニーガール先輩の夢を見ない", "maker": "オリンピア", "updated": "2026-12-19" },
+    { "id": "neo-im-juggler-ex", "name": "ネオアイムジャグラーEX", "maker": "北電子", "updated": "2026-12-19" },
     { "id": "funky-juggler-2", "name": "ファンキージャグラー2", "maker": "北電子", "updated": "2026-12-19" },
     { "id": "l-sao2", "name": "スロット ソードアート・オンラインⅡ", "maker": "大都技研", "updated": "2026-12-19" },
     { "id": "l-hokuto", "name": "スマスロ北斗の拳", "maker": "サミー", "updated": "2026-12-19" },
