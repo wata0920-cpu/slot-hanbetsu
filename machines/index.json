@@ -1,5 +1,10 @@
 {
   "machines": [
+    { "id": "l-valvrave2", "name": "Lパチスロ 革命機ヴァルヴレイヴ2", "maker": "SANKYO", "updated": "2026-12-19" },
+    { "id": "l-hokuto-tensei2", "name": "スマスロ 北斗の拳 転生の章2", "maker": "サミー", "updated": "2026-12-19" },
+    { "id": "l-monkey-turn5", "name": "スマスロ モンキーターンV", "maker": "山佐", "updated": "2026-12-19" },
+    { "id": "l-shinuchi-yoshimune", "name": "スマスロ 真打 吉宗", "maker": "大都技研", "updated": "2026-12-19" },
+    { "id": "l-million-god-kiseki", "name": "スマスロ ミリオンゴッド-神々の軌跡-", "maker": "ミズホ", "updated": "2026-12-19" },
     { "id": "l-mahoako", "name": "L魔法少女にあこがれて", "maker": "ニューギン", "updated": "2026-12-19" },
     { "id": "l-kanokari", "name": "Lパチスロ 彼女、お借りします", "maker": "SANKYO", "updated": "2026-12-19" },
     { "id": "l-aobuta", "name": "L青春ブタ野郎はバニーガール先輩の夢を見ない", "maker": "オリンピア", "updated": "2026-12-19" },
