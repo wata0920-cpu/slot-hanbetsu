@@ -1,0 +1,10 @@
+# 秘密情報や個人の設定は GitHub に上げない
+.env
+.env.*
+.claude/settings.local.json
+node_modules/
+.DS_Store
+Thumbs.db
+
+# 構想メモ・手順メモは個人用なので公開しない（この PC にだけ置く）
+notes/
