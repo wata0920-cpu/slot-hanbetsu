@@ -1,5 +1,10 @@
 {
   "machines": [
+    { "id": "l-kaguya", "name": "Lパチスロ かぐや様は告らせたい", "maker": "SANKYO", "updated": "2026-12-19" },
+    { "id": "crea-hihouden-bt", "name": "クレアの秘宝伝 〜はじまりの扉と太陽の石〜 ボーナストリガーver.", "maker": "大都技研", "updated": "2026-12-19" },
+    { "id": "shake-bonus-trigger", "name": "SHAKE BONUS TRIGGER", "maker": "大都技研", "updated": "2026-12-19" },
+    { "id": "l-bakemonogatari", "name": "スマスロ 化物語", "maker": "サミー", "updated": "2026-12-19" },
+    { "id": "l-revue-starlight", "name": "L少女☆歌劇 レヴュースタァライト -The SLOT-", "maker": "オーイズミ", "updated": "2026-12-19" },
     { "id": "disc-up-ultraremix", "name": "A-SLOT+ ディスクアップ ULTRAREMIX", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "alex-bright", "name": "アレックス ブライト", "maker": "ユニバーサルブロス", "updated": "2026-12-19" },
     { "id": "l-umineko2", "name": "Lパチスロうみねこのなく頃に2", "maker": "オーイズミ", "updated": "2026-12-19" },
