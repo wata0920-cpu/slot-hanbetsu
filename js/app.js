@@ -139,6 +139,11 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
     const key = 'hanbetsu:obs:' + mc.id; // 途中経過の保存場所（台ごと）
     const obs = store.get(key) ?? { games: 0, counts: {} };
     obs.counts ??= {};
+    obs.tracked ??= {}; // ＋か－を一度でも押した項目（＝数えている項目）
+    // 計算に使う項目: 示唆と、数えている項目だけ。
+    // 数えていない項目まで「0回」として計算すると、結果が設定の低いほうへ引っぱられるため
+    const counted = it => isHint(it) || obs.tracked[it.id] || (obs.counts[it.id] || 0) > 0;
+    const calc = () => estimate(mc.items.filter(counted), obs);
     const byId = Object.fromEntries(mc.items.map(i => [i.id, i]));
     const groups = [...new Set(mc.items.map(i => i.group))];
     const inGroup = g => mc.items.filter(i => i.group === g);
@@ -173,6 +178,10 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
       <label class="games" for="games"><span>${esc(mc.gamesLabel ?? '総ゲーム数')}</span>
         <input id="games" type="number" inputmode="numeric" min="0" placeholder="0" value="${obs.games || ''}">
       </label>
+      <div class="gnotes muted">
+        ${mc.gamesNote ? `<p>${esc(mc.gamesNote)}</p>` : ''}
+        <p>＋か−を押した項目だけ計算に使います。0回だったときは、0のまま−を1回押してください。</p>
+      </div>
 
       ${countGroups.map(g => `
         <section class="group">
@@ -256,15 +265,18 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
         view.querySelector(`[data-count="${it.id}"]`).textContent = k;
         if (isHint(it)) continue; // 示唆には「実測」がない
         const n = trials(it, obs);
+        view.querySelector(`.counter[data-id="${it.id}"]`).classList.toggle('idle', !counted(it));
         view.querySelector(`[data-rate="${it.id}"]`).textContent =
-          k > 0 && n > 0 ? fmt(it, k / n) : '—';
+          !counted(it) ? '未入力（計算に使わない）'
+            : k > 0 && n > 0 ? fmt(it, k / n)
+            : '0回';
       }
       // 示唆のグループを閉じていても、何回押したか見えるように見出しの横に出す
       hintGroups.forEach((g, gi) => {
         const total = inGroup(g).reduce((a, it) => a + (obs.counts[it.id] || 0), 0);
         view.querySelector(`[data-g="${gi}"]`).textContent = total ? `${total}回` : '';
       });
-      const r = estimate(mc.items, obs);
+      const r = calc();
       const top = Math.max(...r.pct);
       $('#bars').innerHTML = r.pct.map((p, s) => `
         <div class="row${p === top && r.used.length ? ' top' : ''}">
@@ -292,6 +304,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
       if (!b) return;
       const id = b.closest('.counter').dataset.id;
       obs.counts[id] = Math.max(0, (obs.counts[id] || 0) + Number(b.dataset.d));
+      obs.tracked[id] = true; // 0回のまま－を押した場合も「0回だった」として計算に入れる
       if (b.dataset.d === '1') navigator.vibrate?.(15); // 押したことが手に伝わるよう軽く振動（対応端末のみ）
       update('保存しました');
     }, { signal });
@@ -312,7 +325,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
         return;
       }
       clearTimeout(armed); armed = null;
-      obs.games = 0; obs.counts = {};
+      obs.games = 0; obs.counts = {}; obs.tracked = {};
       $('#games').value = '';
       reset.textContent = 'カウントをリセット'; reset.classList.remove('armed');
       update('リセットしました');
@@ -346,7 +359,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
       }
       disarmSave();
 
-      const r = estimate(mc.items, obs);
+      const r = calc();
       const pct = r.pct.map(p => Math.round(p * 10) / 10);
       const hall = $('#hall').value.trim();
       try {
@@ -359,6 +372,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
           date: $('#date').value || today(),
           games: obs.games || 0,
           counts: { ...obs.counts },
+          tracked: mc.items.filter(i => !isHint(i) && counted(i)).map(i => i.id), // 計算に使った項目
           result: { pct, best: r.conflict ? null : pct.indexOf(Math.max(...pct)) + 1 },
           clientAt: new Date().toISOString() // 保存した時刻（並べ替えに使う）
         });
@@ -370,7 +384,7 @@ import { estimate, itemProbs, trials, isHint, isHardHint } from './bayes.js';
 
       // 保存が確定したので、この台のカウントをリセット（ホール名は次回のために覚えておく）
       store.set('hanbetsu:hall', hall);
-      obs.games = 0; obs.counts = {};
+      obs.games = 0; obs.counts = {}; obs.tracked = {};
       delete obs.unit; delete obs.date; delete obs.hall;
       $('#games').value = ''; $('#unit').value = ''; $('#date').value = today();
       update();

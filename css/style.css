@@ -55,7 +55,13 @@ input[type=search] {
   width: 8em; font-size: 20px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums;
   border: 0; border-radius: 8px; padding: 6px 10px; background: var(--soft);
 }
+.games { margin-bottom: 6px; }
+.gnotes { font-size: 11px; margin: 0 4px 18px; line-height: 1.45; }
+.gnotes p { margin: 0 0 2px; }
 .group { margin: 0 0 18px; }
+/* まだ押していない（数えていない）項目は薄く表示 */
+.counter.idle .info b { color: var(--muted); font-weight: 500; }
+.counter.idle output { color: var(--muted); font-weight: 500; }
 .list { background: var(--card); border-radius: 12px; overflow: hidden; }
 .counter {
   display: grid; grid-template-columns: 1fr 36px 3.2em 44px; gap: 6px; align-items: center;
