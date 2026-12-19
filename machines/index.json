@@ -1,5 +1,6 @@
 {
   "machines": [
+    { "id": "l-sengoku-otome5", "name": "L戦国乙女5 業火を穿つ宿焔の双刃", "maker": "オリンピア", "updated": "2026-12-19" },
     { "id": "l-kabaneri-unato", "name": "スマスロ 甲鉄城のカバネリ 海門（うなと）決戦", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "l-lycoris-recoil", "name": "スマスロ リコリス・リコイル", "maker": "サミー", "updated": "2026-12-19" },
     { "id": "my-juggler-5", "name": "マイジャグラーⅤ", "maker": "北電子", "updated": "2026-12-19" },
