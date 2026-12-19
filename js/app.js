@@ -73,7 +73,7 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
     el.textContent = !cloud
       ? (cloudFailed ? '記録機能を読み込めませんでした。電波のある所で一度開き直してください。' : '記録機能を読み込み中…')
       : cloud.currentUser()
-        ? '保存すると、この台のカウントはリセットされます。'
+        ? '途中保存はカウントを残したまま上書き、「保存して終了」は記録を確定してカウントをリセットします。'
         : 'ボタンを押すと Google のログイン画面が開きます。ログイン後にもう一度押してください。';
   }
 
@@ -232,7 +232,11 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
           <label>台番号<input id="unit" inputmode="numeric" autocomplete="off" placeholder="例：123" value="${esc(obs.unit ?? '')}"></label>
           <label>日付<input id="date" type="date" value="${esc(obs.date ?? today())}"></label>
         </div>
-        <button id="save" class="primary">記録して保存</button>
+        <div class="savebtns">
+          <button id="saveMid" class="secondary">途中保存</button>
+          <button id="save" class="primary">保存して終了</button>
+        </div>
+        <p class="small saved-state" id="saveState"></p>
         <p class="muted small" id="saveMsg"></p>
       </section>
 
@@ -353,17 +357,31 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       update(useSoft ? '弱い示唆を計算に入れました' : '弱い示唆を計算から外しました');
     });
 
+    // この台の記録がすでにクラウドにあるか（途中保存済みか）を表示
+    const drawSaveState = () => {
+      const el = $('#saveState');
+      if (!el) return;
+      el.textContent = obs.recordId
+        ? `途中保存済み（${obs.savedAt ?? ''}）。もう一度保存すると同じ記録に上書きされます。`
+        : '';
+    };
+
     // カウントとゲーム数を消す（ヘッダー右上の「データクリア」と、下の「カウントをリセット」）
-    // どちらも押し間違い防止のため2回押し。1回目で文言が変わり、3秒以内にもう一度押すと消える
+    // 消したら「打ち直し」とみなし、次に保存するときは新しい記録にする
     const clearCounts = msg => {
       obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {};
+      delete obs.recordId; delete obs.recordAt; delete obs.savedAt;
       $('#games').value = ''; $('#total').value = '';
       update(msg);
+      drawSaveState();
     };
-    const twoStep = (btn, label, armedLabel, msg) => {
+
+    // 押し間違い防止の2回押し。1回目で文言が変わり、3秒以内にもう一度押すと action が実行される
+    const twoStep = (btn, label, armedLabel, action, canArm = () => true) => {
       let armed = null;
       const disarm = () => { clearTimeout(armed); armed = null; btn.textContent = label; btn.classList.remove('armed'); };
       btn.addEventListener('click', () => {
+        if (!canArm()) return;
         if (!armed) {
           btn.textContent = armedLabel;
           btn.classList.add('armed');
@@ -371,77 +389,96 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
           return;
         }
         disarm();
-        clearCounts(msg);
+        action();
       });
     };
-    twoStep($('#reset'), 'カウントをリセット', 'もう一度押すとリセットします', 'リセットしました');
-    twoStep($('#clear'), 'データクリア', 'もう一度でクリア', 'データをクリアしました');
+    twoStep($('#reset'), 'カウントをリセット', 'もう一度押すとリセットします', () => clearCounts('リセットしました'));
+    twoStep($('#clear'), 'データクリア', 'もう一度でクリア', () => clearCounts('データをクリアしました'));
 
     // ホール名・台番号・日付は、入力するたびに途中経過として保存しておく
     for (const id of ['hall', 'unit', 'date']) {
       $('#' + id).addEventListener('input', e => { obs[id] = e.target.value; store.set(key, obs); });
     }
 
-    // 「記録して保存」も押し間違い防止のため2回押し。保存が確定したらカウントをリセットする
-    const save = $('#save');
-    let saveArmed = null;
-    const disarmSave = () => {
-      clearTimeout(saveArmed); saveArmed = null;
-      save.textContent = '記録して保存'; save.classList.remove('armed');
-    };
-    save.addEventListener('click', () => {
-      if (!cloud) return toast(cloudFailed ? '記録機能を読み込めませんでした' : '記録機能を読み込み中です', true);
+    // 保存してよい状態か（記録機能・ログイン・入力の有無）。だめならお知らせを出して false
+    const canSave = () => {
+      if (!cloud) { toast(cloudFailed ? '記録機能を読み込めませんでした' : '記録機能を読み込み中です', true); return false; }
       if (!cloud.currentUser()) {
         cloud.login().catch(err => toast(`ログインできませんでした（${err.code ?? err.message}）`, true, 3000));
-        return;
+        return false;
       }
       const hasData = obs.games > 0 || obs.totalGames > 0 || Object.values(obs.counts).some(v => v > 0);
-      if (!hasData) return toast('まだ何も入力されていません', true);
-      if (!saveArmed) {
-        save.textContent = 'もう一度押すと保存してリセット';
-        save.classList.add('armed');
-        saveArmed = setTimeout(disarmSave, 3000);
-        return;
-      }
-      disarmSave();
+      if (!hasData) { toast('まだ何も入力されていません', true); return false; }
+      return true;
+    };
 
+    // クラウドに記録を書く。final = true なら「打ち終わり」として確定する
+    // 2回目以降は同じ記録（obs.recordId）に上書きする
+    const writeRecord = final => {
       const r = calc();
       const pct = r.pct.map(p => Math.round(p * 10) / 10);
       const hall = $('#hall').value.trim();
+      const now = new Date();
+      obs.recordAt ??= now.toISOString(); // 最初に保存した時刻（一覧の並べ替えに使う）
+      const { id, synced } = cloud.saveRecord({
+        machineId: mc.id,
+        machineName: mc.name,
+        dataUpdated: mc.updated,          // どの版の設定差で判別したか
+        hall,
+        unit: $('#unit').value.trim(),
+        date: $('#date').value || today(),
+        games: obs.games || 0,            // 通常時ゲーム数
+        totalGames: obs.totalGames || 0,  // 総ゲーム数（AT込み）
+        atGames: atGames(obs),            // AT中ゲーム数（計算できないときは null）
+        counts: { ...obs.counts },
+        tracked: mc.items.filter(i => !isHint(i) && counted(i)).map(i => i.id), // 計算に使った項目
+        softHints: useSoft,               // 弱い示唆を計算に入れたか
+        result: { pct, best: r.conflict ? null : pct.indexOf(Math.max(...pct)) + 1 },
+        final,                            // true = 保存して終了（確定）、false = 途中保存
+        clientAt: obs.recordAt,
+        savedClientAt: now.toISOString()  // 最後に保存した時刻
+      }, obs.recordId ?? null);
+      // クラウドに届かなかったとき（ルール未設定など）だけ知らせる
+      synced.catch(err => toast(`クラウドへの送信に失敗しました（${err.code ?? err.message}）`, true, 4000));
+      store.set('hanbetsu:hall', hall); // ホール名は次回のために覚えておく
+      return { id, time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` };
+    };
+    const savedMsg = () => navigator.onLine ? '' : '（端末に保存。電波が戻ると自動で送信します）';
+
+    // 途中保存: カウントは消さず、同じ記録に上書きしていく（消す操作ではないので1回押し）
+    $('#saveMid').addEventListener('click', () => {
+      if (!canSave()) return;
       try {
-        const { synced } = cloud.saveRecord({
-          machineId: mc.id,
-          machineName: mc.name,
-          dataUpdated: mc.updated,          // どの版の設定差で判別したか
-          hall,
-          unit: $('#unit').value.trim(),
-          date: $('#date').value || today(),
-          games: obs.games || 0,            // 通常時ゲーム数
-          totalGames: obs.totalGames || 0,  // 総ゲーム数（AT込み）
-          atGames: atGames(obs),            // AT中ゲーム数（計算できないときは null）
-          counts: { ...obs.counts },
-          tracked: mc.items.filter(i => !isHint(i) && counted(i)).map(i => i.id), // 計算に使った項目
-          softHints: useSoft,               // 弱い示唆を計算に入れたか
-          result: { pct, best: r.conflict ? null : pct.indexOf(Math.max(...pct)) + 1 },
-          clientAt: new Date().toISOString() // 保存した時刻（並べ替えに使う）
-        });
-        // クラウドに届かなかったとき（ルール未設定など）だけ知らせる
-        synced.catch(err => toast(`クラウドへの送信に失敗しました（${err.code ?? err.message}）`, true, 4000));
+        const { id, time } = writeRecord(false);
+        const first = !obs.recordId;
+        obs.recordId = id; obs.savedAt = time;
+        store.set(key, obs);
+        drawSaveState();
+        toast((first ? '途中保存しました' : '上書き保存しました') + savedMsg(), false, 2500);
+      } catch (e) {
+        toast(`保存できませんでした（${e.message}）`, true, 3000);
+      }
+    });
+
+    // 保存して終了: 最後にもう一度上書きして確定し、この台のカウントをリセットする（2回押し）
+    twoStep($('#save'), '保存して終了', 'もう一度押すと保存してリセット', () => {
+      try {
+        writeRecord(true);
       } catch (e) {
         return toast(`保存できませんでした（${e.message}）`, true, 3000);
       }
-
-      // 保存が確定したので、この台のカウントをリセット（ホール名は次回のために覚えておく）
-      store.set('hanbetsu:hall', hall);
       obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {};
       delete obs.unit; delete obs.date; delete obs.hall;
+      delete obs.recordId; delete obs.recordAt; delete obs.savedAt;
       $('#games').value = ''; $('#total').value = ''; $('#unit').value = ''; $('#date').value = today();
       update();
-      toast(navigator.onLine ? '記録を保存しました' : '端末に保存しました（電波が戻ると自動で送信します）', false, 2500);
-    });
+      drawSaveState();
+      toast('記録を保存して終了しました' + savedMsg(), false, 2500);
+    }, canSave);
 
     update();
     drawSaveHint();
+    drawSaveState();
   }
 
   // ───────── 記録一覧 ─────────
@@ -469,7 +506,7 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       <li>
         <div class="rtop"><b>${esc(r.machineName)}</b><span>${esc(r.date)}</span></div>
         <div class="rsub">${esc(r.hall || 'ホール未入力')}${r.unit ? `・${esc(r.unit)}番台` : ''}・通常${esc(r.games)}G${r.totalGames ? `／総${esc(r.totalGames)}G` : ''}${
-          r.pending ? '<span class="warn">未送信</span>' : ''}</div>
+          r.final === false ? '<span class="warn">打ち中</span>' : ''}${r.pending ? '<span class="warn">未送信</span>' : ''}</div>
         <div class="rbar">${(r.result?.pct ?? []).map((p, s) => `
           <span class="${s + 1 === r.result.best ? 'top' : ''}">${s + 1}<b>${esc(p)}</b></span>`).join('')}</div>
         <button class="link del" data-del="${esc(r.id)}">削除</button>

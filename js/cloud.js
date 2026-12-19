@@ -66,10 +66,14 @@ const records = () => collection(db, 'users', user.uid, 'records');
 
 // 記録を保存する。端末への保存はすぐ終わり、クラウドへの送信は裏で行われる。
 // synced は「クラウドに届いたら」解決する（オフライン中は電波が戻るまで待つ）
-export function saveRecord(rec) {
+// id を渡すと、その記録を上書きする（途中保存の2回目以降）。渡さなければ新しい記録になる
+export function saveRecord(rec, id = null) {
   if (!user) throw new Error('ログインしていません');
-  const ref = doc(records());
-  const synced = setDoc(ref, { ...rec, schema: 1, createdAt: serverTimestamp() });
+  const ref = id ? doc(records(), id) : doc(records());
+  const data = { ...rec, schema: 1, updatedAt: serverTimestamp() };
+  if (!id) data.createdAt = serverTimestamp();
+  // merge: true = 書いた項目だけ上書きし、最初に保存した日時（createdAt）などは残す
+  const synced = setDoc(ref, data, { merge: true });
   return { id: ref.id, synced };
 }
 

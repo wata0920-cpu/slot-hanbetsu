@@ -183,7 +183,14 @@ th small { display: block; font-weight: 400; color: var(--muted); }
   width: 100%; font-size: 16px; padding: 8px 10px; border: 0; border-radius: 8px;
   background: var(--soft); min-height: 40px;
 }
-.save .primary { width: 100%; }
+.savebtns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.save .primary, .save .secondary { width: 100%; }
+.secondary {
+  border: 1px solid var(--accent); border-radius: 10px; background: transparent; color: var(--accent);
+  font-weight: 600; min-height: 44px; padding: 0 12px; cursor: pointer;
+}
+.saved-state { color: var(--accent); margin: 8px 0 0; }
+.saved-state:empty { display: none; }
 .save p { margin: 8px 0 0; }
 
 /* ── 記録一覧 ── */
