@@ -16,7 +16,7 @@
   ],
   "history": {
     "fields": [
-      { "id": "sinceAt", "label": "前回ATから", "unit": "G" },
+      { "id": "sinceAt", "label": "実ゲーム数", "unit": "G" },
       { "id": "lcd", "label": "液晶右下", "unit": "G/pt" }
     ],
     "types": [

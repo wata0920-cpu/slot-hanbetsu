@@ -304,7 +304,7 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
     const needNormal = () => !(obs.games > 0) && mc.items.some(it => !isHint(it) && !it.base && !it.per && counted(it));
 
     // ───────── 当たり履歴 ─────────
-    // 種類を選び、入力欄（例: 前回ATから・液晶右下）を入れて追加する。
+    // 種類を選び、入力欄（例: 実ゲーム数・液晶右下）を入れて追加する。
     // 種類に count があれば、上のカウンターも自動で +1（履歴を消すと -1）
     const htype = id => hist?.types.find(t => t.id === id);
     let selType = null, selResult = null;
