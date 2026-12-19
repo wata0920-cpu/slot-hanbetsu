@@ -51,6 +51,13 @@ input[type=search] {
 
 /* ── 判別画面 ── */
 .back { display: inline-block; padding: 8px 0; text-decoration: none; font-size: 14px; }
+/* 判別画面の一番上の行（左: 台を選ぶ、右: データクリア） */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.clear {
+  border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px;
+  font-size: 12px; padding: 0 12px; min-height: 32px; cursor: pointer; white-space: nowrap;
+}
+.clear.armed { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 /* ゲーム数（総・通常時・AT中）をまとめた枠 */
 .games { background: var(--card); border-radius: 12px; padding: 0 6px 0 14px; margin: 0 0 6px; }
 .games label, .atg {

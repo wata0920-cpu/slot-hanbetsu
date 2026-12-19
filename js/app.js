@@ -176,7 +176,10 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       </div>`;
 
     view.innerHTML = `
-      <a class="back" href="#">← 台を選ぶ</a>
+      <div class="topbar">
+        <a class="back" href="#">← 台を選ぶ</a>
+        <button id="clear" class="clear" title="この台のカウントとゲーム数を消します（保存した記録は消えません）">データクリア</button>
+      </div>
       <h1>${esc(mc.name)}</h1>
       ${mc.isSample ? '<p class="note">動作確認用の仮データです。実在の機種の数値ではありません。</p>' : ''}
       ${store.ok ? '' : '<p class="err small">この端末ではデータを保存できません。開き直すとカウントが消えます。Safari のプライベートブラウズ中なら、通常のタブで開いてください。</p>'}
@@ -350,22 +353,29 @@ import { estimate, itemProbs, trials, atGames, isHint, isHardHint, isSoftHint, s
       update(useSoft ? '弱い示唆を計算に入れました' : '弱い示唆を計算から外しました');
     });
 
-    // リセットは押し間違い防止のため2回押し
-    const reset = $('#reset');
-    let armed = null;
-    reset.addEventListener('click', () => {
-      if (!armed) {
-        reset.textContent = 'もう一度押すとリセットします';
-        reset.classList.add('armed');
-        armed = setTimeout(() => { armed = null; reset.textContent = 'カウントをリセット'; reset.classList.remove('armed'); }, 3000);
-        return;
-      }
-      clearTimeout(armed); armed = null;
+    // カウントとゲーム数を消す（ヘッダー右上の「データクリア」と、下の「カウントをリセット」）
+    // どちらも押し間違い防止のため2回押し。1回目で文言が変わり、3秒以内にもう一度押すと消える
+    const clearCounts = msg => {
       obs.games = 0; obs.totalGames = 0; obs.counts = {}; obs.tracked = {};
       $('#games').value = ''; $('#total').value = '';
-      reset.textContent = 'カウントをリセット'; reset.classList.remove('armed');
-      update('リセットしました');
-    });
+      update(msg);
+    };
+    const twoStep = (btn, label, armedLabel, msg) => {
+      let armed = null;
+      const disarm = () => { clearTimeout(armed); armed = null; btn.textContent = label; btn.classList.remove('armed'); };
+      btn.addEventListener('click', () => {
+        if (!armed) {
+          btn.textContent = armedLabel;
+          btn.classList.add('armed');
+          armed = setTimeout(disarm, 3000);
+          return;
+        }
+        disarm();
+        clearCounts(msg);
+      });
+    };
+    twoStep($('#reset'), 'カウントをリセット', 'もう一度押すとリセットします', 'リセットしました');
+    twoStep($('#clear'), 'データクリア', 'もう一度でクリア', 'データをクリアしました');
 
     // ホール名・台番号・日付は、入力するたびに途中経過として保存しておく
     for (const id of ['hall', 'unit', 'date']) {
